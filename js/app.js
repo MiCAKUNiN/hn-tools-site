@@ -240,6 +240,14 @@
   });
 
   searchEl.addEventListener("input", render);
+
+  // ---------- 公開用（GitHub Pages）では編集ボタンを隠す ----------
+  // 編集はアーティファクト内だけで行い、公開用には書き出したJSONを反映する
+  const IS_PUBLIC_SITE = /\.github\.io$/i.test(location.hostname);
+  if (IS_PUBLIC_SITE) {
+    document.querySelector(".edit-bar").hidden = true;
+  }
+
   renderFilters();
   render();
 })();
