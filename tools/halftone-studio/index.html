@@ -71,6 +71,8 @@ canvas, svg, img { -webkit-user-drag: none; user-drag: none; }
 
 /* ===== ヘッダー ===== */
 .top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-bottom: 10px; }
+.site-back { display: inline-flex; align-items: center; align-self: center; min-height: 28px; padding: 2px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--field); color: var(--ink); font-size: 12px; text-decoration: none; white-space: nowrap; }
+@media (hover: hover) { .site-back:hover { border-color: var(--accent-line); } }
 .brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-right: auto; }
 h1 { font-size: clamp(20px, 3.6vw, 26px); font-weight: 700; letter-spacing: .02em; margin: 0; white-space: nowrap; }
 .tag { color: var(--muted); font-size: 13px; }
@@ -360,6 +362,7 @@ dialog.dlg::backdrop { background: var(--shade); }
 </head>
 <body data-level="easy">
 <header class="top">
+  <a class="site-back" href="../../">‹ ツール一覧</a>
   <div class="brand">
     <h1><svg class="logo" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="112" fill="#FFFDF9"/><circle cx="133.3" cy="133.3" r="19.6" fill="#00A3E0"/><circle cx="256.0" cy="133.3" r="29.7" fill="#00A3E0"/><circle cx="378.7" cy="133.3" r="39.9" fill="#E4007F"/><circle cx="133.3" cy="256.0" r="29.7" fill="#00A3E0"/><circle cx="256.0" cy="256.0" r="39.9" fill="#E4007F"/><circle cx="378.7" cy="256.0" r="50.0" fill="#FFE600"/><circle cx="133.3" cy="378.7" r="39.9" fill="#E4007F"/><circle cx="256.0" cy="378.7" r="50.0" fill="#FFE600"/><circle cx="378.7" cy="378.7" r="60.1" fill="#1B1A1A"/></svg>ハーフトーン工房</h1>
     <span class="tag">画像を網点（ドット）に変える、印刷風の加工ツール</span>
