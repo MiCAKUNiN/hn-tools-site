@@ -14,6 +14,8 @@
   const copyBtn = document.getElementById("copy-btn");
 
   const ALL = "すべて";
+  // ツールのジャンルの選択肢（編集モードで選ぶ）。増やす・減らすときはここを書き換える
+  const GENRES = ["仕事・タスク", "計算・変換", "学習", "生活", "クリエイティブ", "音楽・動画", "その他"];
   let currentCategory = ALL;
   let editMode = false;
   let resetArmed = false;
@@ -95,6 +97,28 @@
     });
   }
 
+  // ジャンルを選ぶプルダウン（編集モード用）
+  function createGenreSelect(tool) {
+    const select = document.createElement("select");
+    select.className = "card-category genre-select";
+    select.setAttribute("aria-label", "ジャンル");
+    const options = [...GENRES];
+    if (!options.includes(tool.category)) options.unshift(tool.category);
+    options.forEach((genre) => {
+      const opt = document.createElement("option");
+      opt.value = genre;
+      opt.textContent = genre;
+      opt.selected = genre === tool.category;
+      select.appendChild(opt);
+    });
+    select.addEventListener("change", () => {
+      tool.category = select.value;
+      saveTools();
+      renderFilters(); // カテゴリボタンも新しいジャンルに合わせて更新
+    });
+    return select;
+  }
+
   function createCard(tool) {
     const card = document.createElement("article");
     card.className = "card" + (editMode ? " is-editing" : "");
@@ -117,9 +141,12 @@
     const body = document.createElement("div");
     body.className = "card-body";
 
-    const category = document.createElement("span");
-    category.className = "card-category";
-    category.textContent = tool.category;
+    // 編集モードではジャンルを選択式にし、通常表示では文字として表示する
+    const category = editMode ? createGenreSelect(tool) : document.createElement("span");
+    if (!editMode) {
+      category.className = "card-category";
+      category.textContent = tool.category;
+    }
 
     const title = document.createElement("h3");
     title.textContent = tool.name;
@@ -128,7 +155,6 @@
     desc.textContent = tool.description;
 
     if (editMode) {
-      makeEditable(category, "category", tool);
       makeEditable(title, "name", tool, img);
       makeEditable(desc, "description", tool);
     }
