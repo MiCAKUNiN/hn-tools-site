@@ -5,7 +5,7 @@
 // ============================================
 const TOOLS = [
   {
-    name: "やることメモ（サンプル）",
+    name: "やることメモ",
     description: "チェックリストを作って、終わったものを消せる簡単なタスク管理ツールです。",
     category: "仕事・タスク",
     image: "images/tool-01.svg",
@@ -13,7 +13,7 @@ const TOOLS = [
     tags: ["TODO", "メモ"],
   },
   {
-    name: "単位変換ツール（サンプル）",
+    name: "単位変換ツール",
     description: "長さ・重さ・温度などを数字を入れるだけで素早く変換できます。",
     category: "計算・変換",
     image: "images/tool-02.svg",
@@ -21,7 +21,7 @@ const TOOLS = [
     tags: ["計算", "変換"],
   },
   {
-    name: "暗記カード（サンプル）",
+    name: "暗記カード",
     description: "問題と答えのカードをめくって、覚えたかどうかを確認できる学習ツールです。",
     category: "学習",
     image: "images/tool-03.svg",
@@ -29,7 +29,7 @@ const TOOLS = [
     tags: ["暗記", "クイズ"],
   },
   {
-    name: "配色パレット作成（サンプル）",
+    name: "配色パレット作成",
     description: "基本の色から、組み合わせのよい配色を提案するデザイン補助ツールです。",
     category: "クリエイティブ",
     image: "images/tool-04.svg",
