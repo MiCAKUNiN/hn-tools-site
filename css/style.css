@@ -154,7 +154,7 @@ a { color: inherit; }
   width: 100%;
   aspect-ratio: 3 / 2;
   object-fit: contain;
-  background: #0f1714;
+  background: var(--accent-soft);
 }
 
 .card-body { padding: 16px; }
@@ -240,41 +240,35 @@ a { color: inherit; }
   max-width: 100%;
 }
 
-.tag-input {
-  width: 100%;
-  padding: 4px 8px;
-  font: inherit;
-  font-size: 0.8rem;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface);
-}
 
-.export-panel {
-  margin: 0 0 24px;
-  padding: 16px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
 
-.export-panel p {
-  margin: 0 0 8px;
-  font-size: 0.9rem;
+
+
+
+.edit-field {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 
-.export-panel textarea {
+.edit-field input {
+  display: block;
   width: 100%;
-  padding: 10px;
-  font: 0.8rem/1.5 ui-monospace, Menlo, Consolas, monospace;
+  margin-top: 2px;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--text);
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
+  border-radius: 6px;
 }
 
-.export-panel .chip {
-  margin-top: 8px;
+.chip-danger {
+  margin-top: 12px;
+  font-size: 0.8rem;
+  color: var(--accent);
 }
 
 /* フッター */

@@ -1,54 +1,67 @@
 (function () {
-  const STORE_KEY = "claudeTools.edits.v1";
-
-  const listEl = document.getElementById("tool-list");
-  const searchEl = document.getElementById("search");
-  const filtersEl = document.getElementById("filters");
-  const countEl = document.getElementById("count");
-  const emptyEl = document.getElementById("empty");
-  const editBtn = document.getElementById("edit-toggle");
-  const exportBtn = document.getElementById("export-btn");
-  const resetBtn = document.getElementById("reset-btn");
-  const exportPanel = document.getElementById("export-panel");
-  const exportText = document.getElementById("export-text");
-  const copyBtn = document.getElementById("copy-btn");
-
+  const DOC_PATH = "site/tools"; // 編集内容の保存先（artifact の db）
   const ALL = "すべて";
-  // ツールのジャンルの選択肢（編集モードで選ぶ）。増やす・減らすときはここを書き換える
+  // ツールのジャンルの選択肢。増やす・減らすときはここを書き換える
   const GENRES = ["仕事・タスク", "計算・変換", "学習", "生活", "クリエイティブ", "音楽・動画", "その他"];
+
+  const $ = (id) => document.getElementById(id);
+  const listEl = $("tool-list");
+  const searchEl = $("search");
+  const filtersEl = $("filters");
+  const countEl = $("count");
+  const emptyEl = $("empty");
+  const editBtn = $("edit-toggle");
+  const addBtn = $("add-btn");
+  const resetBtn = $("reset-btn");
+
+  const copyTools = (list) => list.map((t) => ({ ...t, tags: [...(t.tags || [])] }));
+
   let currentCategory = ALL;
   let editMode = false;
-  let resetArmed = false;
-  let tools = loadTools();
+  let tools = copyTools(TOOLS); // まず tools-data.js で表示し、保存データがあれば置き換える
+  let db = null;
 
-  // ---------- 保存・読み込み（このブラウザの中だけに保存されます） ----------
-  function loadTools() {
+  // ---------- 保存・読み込み（artifact の db。公開版では使わない） ----------
+  async function loadTools() {
     try {
-      const saved = localStorage.getItem(STORE_KEY);
-      if (saved) return JSON.parse(saved);
+      if (window.claude && window.claude.use) db = await window.claude.use("db");
     } catch (e) {
-      // 保存領域が使えない場合は、tools-data.js の内容をそのまま使う
+      db = null;
     }
-    return TOOLS.map((t) => ({ ...t, tags: [...(t.tags || [])] }));
+    if (!db) return;
+    try {
+      const snap = await db.doc(DOC_PATH).get();
+      const data = snap && (typeof snap.data === "function" ? snap.data() : snap);
+      if (data && Array.isArray(data.tools)) {
+        tools = data.tools;
+        refresh();
+      } else {
+        saveTools();
+      }
+    } catch (e) {
+      // 読み込めなくても tools-data.js の内容で表示を続ける
+    }
   }
 
   function saveTools() {
-    try {
-      localStorage.setItem(STORE_KEY, JSON.stringify(tools));
-    } catch (e) {
-      // 保存できなくても、画面上の編集は続けられる
-    }
+    if (!db) return;
+    db.doc(DOC_PATH).set({ tools }).catch(() => {});
   }
 
-  function categoryList() {
-    return [ALL, ...new Set(tools.map((t) => t.category))];
+  // リンクや画像に使ってよいアドレスか（https か、サイト内の相対パスだけ許可）
+  function safeUrl(value) {
+    const v = String(value || "").trim();
+    if (/^https:\/\//i.test(v)) return v;
+    if (v && !/^[a-z][a-z0-9+.-]*:/i.test(v) && !v.startsWith("//")) return v;
+    return "";
   }
 
   // ---------- カテゴリボタン ----------
   function renderFilters() {
-    if (!categoryList().includes(currentCategory)) currentCategory = ALL;
+    const cats = [ALL, ...new Set(tools.map((t) => t.category))];
+    if (!cats.includes(currentCategory)) currentCategory = ALL;
     filtersEl.innerHTML = "";
-    categoryList().forEach((cat) => {
+    cats.forEach((cat) => {
       const btn = document.createElement("button");
       const active = cat === currentCategory;
       btn.type = "button";
@@ -57,8 +70,7 @@
       btn.setAttribute("aria-pressed", String(active));
       btn.addEventListener("click", () => {
         currentCategory = cat;
-        renderFilters();
-        render();
+        refresh();
       });
       filtersEl.appendChild(btn);
     });
@@ -67,15 +79,15 @@
   function matches(tool, keyword) {
     if (currentCategory !== ALL && tool.category !== currentCategory) return false;
     if (!keyword) return true;
-    const text = [tool.name, tool.description, tool.category, ...(tool.tags || [])]
+    return [tool.name, tool.description, tool.category, ...(tool.tags || [])]
       .join(" ")
-      .toLowerCase();
-    return text.includes(keyword);
+      .toLowerCase()
+      .includes(keyword);
   }
 
-  // ---------- 編集できる文字欄 ----------
-  // 1行の文字を編集する。Enterで確定、変更があれば保存する
-  function makeEditable(el, field, tool, img) {
+  // ---------- 編集用の部品 ----------
+  // 文字を直接編集する。Enterで確定、変更があれば保存
+  function makeEditable(el, field, tool, after) {
     el.contentEditable = "true";
     el.spellcheck = false;
     el.addEventListener("keydown", (e) => {
@@ -87,100 +99,132 @@
     el.addEventListener("blur", () => {
       const value = el.textContent.trim();
       if (!value) {
-        el.textContent = tool[field]; // 空にはできないので元に戻す
+        el.textContent = tool[field];
         return;
       }
       if (value === tool[field]) return;
       tool[field] = value;
-      if (field === "name" && img) img.alt = value + "のサムネイル";
+      if (after) after(value);
       saveTools();
     });
   }
 
-  // ジャンルを選ぶプルダウン（編集モード用）
-  function createGenreSelect(tool) {
+  // 1行の入力欄（ラベル付き）
+  function field(label, value, placeholder, onChange) {
+    const wrap = document.createElement("label");
+    wrap.className = "edit-field";
+    const span = document.createElement("span");
+    span.textContent = label;
+    const input = document.createElement("input");
+    input.type = "text";
+    input.value = value || "";
+    input.placeholder = placeholder;
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") input.blur();
+    });
+    input.addEventListener("change", () => onChange(input.value.trim()));
+    wrap.append(span, input);
+    return wrap;
+  }
+
+  function genreSelect(tool) {
     const select = document.createElement("select");
     select.className = "card-category genre-select";
     select.setAttribute("aria-label", "ジャンル");
-    const options = [...GENRES];
-    if (!options.includes(tool.category)) options.unshift(tool.category);
-    options.forEach((genre) => {
+    const options = GENRES.includes(tool.category) ? GENRES : [tool.category, ...GENRES];
+    options.forEach((g) => {
       const opt = document.createElement("option");
-      opt.value = genre;
-      opt.textContent = genre;
-      opt.selected = genre === tool.category;
+      opt.value = g;
+      opt.textContent = g;
+      opt.selected = g === tool.category;
       select.appendChild(opt);
     });
     select.addEventListener("change", () => {
       tool.category = select.value;
       saveTools();
-      renderFilters(); // カテゴリボタンも新しいジャンルに合わせて更新
+      renderFilters();
     });
     return select;
   }
 
+  // 2回押すと実行するボタン（押し間違い防止）
+  function twoStepButton(label, confirmLabel, action) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip chip-danger";
+    btn.textContent = label;
+    let armed = false;
+    btn.addEventListener("click", () => {
+      if (!armed) {
+        armed = true;
+        btn.textContent = confirmLabel;
+        setTimeout(() => {
+          armed = false;
+          btn.textContent = label;
+        }, 3000);
+        return;
+      }
+      action();
+    });
+    return btn;
+  }
+
+  // ---------- カード ----------
   function createCard(tool) {
     const card = document.createElement("article");
     card.className = "card" + (editMode ? " is-editing" : "");
 
-    // 編集中はカードを押してもツールが開かないように、リンクにしない
-    const link = document.createElement(editMode ? "div" : "a");
+    // 編集中はリンクにしない（押してもツールが開かない）
+    const url = safeUrl(tool.url);
+    const link = document.createElement(editMode || !url ? "div" : "a");
     link.className = "card-link";
-    if (!editMode) {
-      link.href = tool.url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-    }
+    if (!editMode && url) link.href = url;
 
     const img = document.createElement("img");
     img.className = "card-img";
-    img.src = tool.image;
+    const src = safeUrl(tool.image);
+    if (src) img.src = src;
     img.alt = tool.name + "のサムネイル";
     img.loading = "lazy";
 
     const body = document.createElement("div");
     body.className = "card-body";
 
-    // 編集モードではジャンルを選択式にし、通常表示では文字として表示する
-    const category = editMode ? createGenreSelect(tool) : document.createElement("span");
-    if (!editMode) {
-      category.className = "card-category";
-      category.textContent = tool.category;
-    }
-
     const title = document.createElement("h3");
     title.textContent = tool.name;
-
     const desc = document.createElement("p");
     desc.textContent = tool.description;
 
     if (editMode) {
-      makeEditable(title, "name", tool, img);
+      makeEditable(title, "name", tool, (v) => (img.alt = v + "のサムネイル"));
       makeEditable(desc, "description", tool);
-    }
-
-    body.append(category, title, desc);
-
-    if (editMode) {
-      // タグはカンマ（,）区切りの入力欄で編集する
-      const input = document.createElement("input");
-      input.type = "text";
-      input.className = "tag-input";
-      input.value = (tool.tags || []).join(", ");
-      input.placeholder = "タグ（カンマ区切り）";
-      input.setAttribute("aria-label", "タグ（カンマ区切り）");
-      input.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") input.blur();
-      });
-      input.addEventListener("change", () => {
-        tool.tags = input.value
-          .split(/[,、]/)
-          .map((s) => s.trim())
-          .filter(Boolean);
-        saveTools();
-      });
-      body.appendChild(input);
+      body.append(
+        genreSelect(tool),
+        title,
+        desc,
+        field("タグ", (tool.tags || []).join(", "), "カンマ区切り", (v) => {
+          tool.tags = v.split(/[,、]/).map((s) => s.trim()).filter(Boolean);
+          saveTools();
+        }),
+        field("画像", tool.image, "images/○○.png または https://…", (v) => {
+          tool.image = v;
+          saveTools();
+          render();
+        }),
+        field("URL", tool.url, "tools/○○/index.html または https://…", (v) => {
+          tool.url = v;
+          saveTools();
+        }),
+        twoStepButton("このツールを削除", "もう一度押すと削除", () => {
+          tools = tools.filter((t) => t !== tool);
+          saveTools();
+          refresh();
+        })
+      );
     } else {
+      const category = document.createElement("span");
+      category.className = "card-category";
+      category.textContent = tool.category;
       const tags = document.createElement("ul");
       tags.className = "tags";
       (tool.tags || []).forEach((text) => {
@@ -188,7 +232,7 @@
         li.textContent = text;
         tags.appendChild(li);
       });
-      body.appendChild(tags);
+      body.append(category, title, desc, tags);
     }
 
     link.append(img, body);
@@ -198,51 +242,45 @@
 
   function render() {
     const keyword = searchEl.value.trim().toLowerCase();
-    const result = tools.filter((tool) => matches(tool, keyword));
-
+    const result = tools.filter((t) => matches(t, keyword));
     listEl.innerHTML = "";
-    result.forEach((tool) => listEl.appendChild(createCard(tool)));
-
+    result.forEach((t) => listEl.appendChild(createCard(t)));
     countEl.textContent = result.length + " 件のツール";
     emptyEl.hidden = result.length > 0;
   }
 
-  // ---------- 編集モードの切り替え ----------
-  function setEditMode(on) {
-    editMode = on;
-    editBtn.textContent = on ? "編集を終える" : "編集モード";
-    editBtn.setAttribute("aria-pressed", String(on));
-    exportBtn.hidden = !on;
-    resetBtn.hidden = !on;
-    if (!on) {
-      exportPanel.hidden = true;
-      renderFilters(); // カテゴリ名の変更を反映
-    }
+  function refresh() {
+    renderFilters();
     render();
   }
 
-  editBtn.addEventListener("click", () => setEditMode(!editMode));
-
-  // ---------- JSONの書き出し（tools-data.js に貼り戻すため） ----------
-  exportBtn.addEventListener("click", () => {
-    exportText.value = "const TOOLS = " + JSON.stringify(tools, null, 2) + ";";
-    exportPanel.hidden = false;
-    exportText.focus();
-    exportText.select();
+  // ---------- 編集モード ----------
+  editBtn.addEventListener("click", () => {
+    editMode = !editMode;
+    editBtn.textContent = editMode ? "編集を終える" : "編集モード";
+    editBtn.setAttribute("aria-pressed", String(editMode));
+    addBtn.hidden = !editMode;
+    resetBtn.hidden = !editMode;
+    refresh();
   });
 
-  copyBtn.addEventListener("click", async () => {
-    exportText.select();
-    try {
-      await navigator.clipboard.writeText(exportText.value);
-      copyBtn.textContent = "コピーしました";
-    } catch (e) {
-      copyBtn.textContent = "選択した文字をコピーしてください";
-    }
-    setTimeout(() => (copyBtn.textContent = "コピー"), 2000);
+  addBtn.addEventListener("click", () => {
+    tools.unshift({
+      name: "新しいツール",
+      description: "ツールの説明を書きます。",
+      category: "その他",
+      image: "",
+      url: "",
+      tags: [],
+    });
+    currentCategory = ALL;
+    searchEl.value = "";
+    saveTools();
+    refresh();
   });
 
-  // ---------- 編集のリセット（2回押すと実行） ----------
+  // 編集をすべて取り消して tools-data.js の内容に戻す（2回押しで実行）
+  let resetArmed = false;
   resetBtn.addEventListener("click", () => {
     if (!resetArmed) {
       resetArmed = true;
@@ -254,26 +292,20 @@
       return;
     }
     resetArmed = false;
-    try {
-      localStorage.removeItem(STORE_KEY);
-    } catch (e) {}
-    tools = TOOLS.map((t) => ({ ...t, tags: [...(t.tags || [])] }));
     resetBtn.textContent = "編集をリセット";
-    exportPanel.hidden = true;
+    tools = copyTools(TOOLS);
+    saveTools();
     currentCategory = ALL;
-    renderFilters();
-    render();
+    refresh();
   });
 
   searchEl.addEventListener("input", render);
 
-  // ---------- 公開用（GitHub Pages）では編集ボタンを隠す ----------
-  // 編集はアーティファクト内だけで行い、公開用には書き出したJSONを反映する
-  const IS_PUBLIC_SITE = /\.github\.io$/i.test(location.hostname);
-  if (IS_PUBLIC_SITE) {
+  // 公開版（GitHub Pages）では編集ボタンを出さない
+  if (/\.github\.io$/i.test(location.hostname)) {
     document.querySelector(".edit-bar").hidden = true;
   }
 
-  renderFilters();
-  render();
+  refresh();
+  loadTools();
 })();
