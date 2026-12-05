@@ -7,11 +7,29 @@
   --accent-soft: #f6e6df;
   --border: #e6e1da;
   --radius: 14px;
+  --on-accent: #ffffff;
+  --shadow: rgba(0, 0, 0, 0.08);
   color-scheme: light;
   font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
   color: var(--text);
   background: var(--bg);
   line-height: 1.7;
+}
+
+/* 端末がダークモードのとき（端末の設定に合わせて切り替わる） */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171513;
+    --surface: #221f1c;
+    --text: #ece7e1;
+    --muted: #a8a097;
+    --accent: #e07f5c;
+    --accent-soft: #3a2a23;
+    --border: #3d3833;
+    --on-accent: #1a1412;
+    --shadow: rgba(0, 0, 0, 0.45);
+    color-scheme: dark;
+  }
 }
 
 * { box-sizing: border-box; }
@@ -96,7 +114,7 @@ a { color: inherit; }
 .chip.is-active {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 /* 一覧 */
@@ -123,7 +141,7 @@ a { color: inherit; }
 
 .card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 8px 20px var(--shadow);
 }
 
 .card-link {
