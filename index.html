@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Tools（サンプル）</title>
+  <meta name="description" content="Claudeで作ったツールをまとめて紹介するサイトです。">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="site-title" href="./">Claude Tools</a>
+      <p class="site-sub">Claudeで作ったツールの置き場</p>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <input id="search" class="search" type="search" placeholder="キーワードで検索（例：メモ、計算）" aria-label="ツールを検索">
+      <div id="filters" class="filters" role="group" aria-label="カテゴリで絞り込み"></div>
+      <div class="edit-bar">
+        <button id="edit-toggle" type="button" class="chip" aria-pressed="false">編集モード</button>
+        <button id="export-btn" type="button" class="chip" hidden>JSONを書き出す</button>
+        <button id="reset-btn" type="button" class="chip" hidden>編集をリセット</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <section id="export-panel" class="export-panel" hidden>
+      <p>下の文字をすべてコピーして、js/tools-data.js の中身と置き換えると、編集内容が正式に反映されます。</p>
+      <textarea id="export-text" rows="10" readonly></textarea>
+      <button id="copy-btn" type="button" class="chip">コピー</button>
+    </section>
+    <p id="count" class="count"></p>
+    <div id="tool-list" class="grid"></div>
+    <p id="empty" class="empty" hidden>該当するツールが見つかりませんでした。</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 Claude Tools（サンプル）</p>
+    </div>
+  </footer>
+
+  <script src="js/tools-data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

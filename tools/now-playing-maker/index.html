@@ -1,0 +1,2057 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1714">
+<title>再生画面メーカー</title>
+<meta name="description" content="歌詞が1行ずつ流れる、音楽アプリ風の再生画面とプレイリストを作れるツール。PNG・GIF・MP4・PSD テンプレートで保存できます。">
+<!-- URL を貼ったときに出るカード(OGP) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="再生画面メーカー">
+<meta property="og:title" content="再生画面メーカー">
+<meta property="og:description" content="歌詞が1行ずつ流れる、音楽アプリ風の再生画面とプレイリストを作れるツール。PNG・GIF・MP4・PSD テンプレートで保存できます。">
+<meta property="og:url" content="https://micakunin.github.io/nowplaying-maker/">
+<meta property="og:image" content="https://micakunin.github.io/nowplaying-maker/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="再生画面メーカー。歌詞が流れる再生画面とプレイリスト画面の例">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 画面の操作部分とヘルプはゴシック体。歌詞の書体は選んだものだけをあとから読み込む -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet" crossorigin="anonymous">
+<style>
+/* ===== 色 =====
+   再生画面とポップアップの色。端末のライト/ダークに合わせ、カスタマイズの「配色」で固定もできる。
+   --glow は文字の後ろのぼかし、--edge は文字の下に1pxずらす影。
+   文字の色・グラデーションの色・あしらい色を選んだときは、body の style で上書きする */
+:root{
+  --page:#0f1714; --np-bg:#14201c; --def-a:#3b5b52; --def-b:#5a2f3a;
+    --hi-rgb:246,236,216; --hi-ink:#1a1612; --sh-rgb:8,10,9;
+    --line:#5b7a70; --btn:rgba(10,14,12,.55); --cbtn:rgba(12,17,15,.92); --ring:rgba(246,236,216,.18);
+    --glow:rgba(0,0,0,.5); --edge:rgba(0,0,0,.45);
+    --amb:brightness(.5) saturate(1.15); --art-bg:#22302b; --ph-a:#3b5b52; --ph-b:#2a3d37; --ph-c:#5a2f3a;
+    --sheet:#18231f; --sheet-ink:#f1e8d6; --sheet-sub:#a9b5ab; --sheet-line:#33463f; --field:#0f1714; --sheet-accent:#e2aa4c;
+    color-scheme:dark;
+  --dimA:.32; --accent:#e2aa4c; --accent-ink:#1a1612;
+  --font:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif; --ui-font:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --page:#e7dfcf; --np-bg:#ebe6db; --def-a:#b9d3c8; --def-b:#e6c3cb;
+    --hi-rgb:31,42,38; --hi-ink:#fbf8f1; --sh-rgb:244,240,232;
+    --line:#9fb3ab; --btn:rgba(255,252,245,.62); --cbtn:rgba(255,252,245,.92); --ring:rgba(31,42,38,.14);
+    --glow:rgba(255,255,255,.6); --edge:rgba(255,255,255,.55);
+    --amb:brightness(1.06) saturate(1.05); --art-bg:#d9d2c4; --ph-a:#c9dcd3; --ph-b:#e6e0d3; --ph-c:#e8c8cf;
+    --sheet:#f4eee2; --sheet-ink:#2b2620; --sheet-sub:#6f665a; --sheet-line:#d6cbb6; --field:#fffaf0; --sheet-accent:#9a4a36;
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+    --page:#e7dfcf; --np-bg:#ebe6db; --def-a:#b9d3c8; --def-b:#e6c3cb;
+    --hi-rgb:31,42,38; --hi-ink:#fbf8f1; --sh-rgb:244,240,232;
+    --line:#9fb3ab; --btn:rgba(255,252,245,.62); --cbtn:rgba(255,252,245,.92); --ring:rgba(31,42,38,.14);
+    --glow:rgba(255,255,255,.6); --edge:rgba(255,255,255,.55);
+    --amb:brightness(1.06) saturate(1.05); --art-bg:#d9d2c4; --ph-a:#c9dcd3; --ph-b:#e6e0d3; --ph-c:#e8c8cf;
+    --sheet:#f4eee2; --sheet-ink:#2b2620; --sheet-sub:#6f665a; --sheet-line:#d6cbb6; --field:#fffaf0; --sheet-accent:#9a4a36;
+    color-scheme:light;
+}
+:root[data-theme="dark"]{
+    --page:#0f1714; --np-bg:#14201c; --def-a:#3b5b52; --def-b:#5a2f3a;
+    --hi-rgb:246,236,216; --hi-ink:#1a1612; --sh-rgb:8,10,9;
+    --line:#5b7a70; --btn:rgba(10,14,12,.55); --cbtn:rgba(12,17,15,.92); --ring:rgba(246,236,216,.18);
+    --glow:rgba(0,0,0,.5); --edge:rgba(0,0,0,.45);
+    --amb:brightness(.5) saturate(1.15); --art-bg:#22302b; --ph-a:#3b5b52; --ph-b:#2a3d37; --ph-c:#5a2f3a;
+    --sheet:#18231f; --sheet-ink:#f1e8d6; --sheet-sub:#a9b5ab; --sheet-line:#33463f; --field:#0f1714; --sheet-accent:#e2aa4c;
+    color-scheme:dark;
+}
+/* カスタマイズで配色を固定したとき */
+body.th-light{
+    --page:#e7dfcf; --np-bg:#ebe6db; --def-a:#b9d3c8; --def-b:#e6c3cb;
+    --hi-rgb:31,42,38; --hi-ink:#fbf8f1; --sh-rgb:244,240,232;
+    --line:#9fb3ab; --btn:rgba(255,252,245,.62); --cbtn:rgba(255,252,245,.92); --ring:rgba(31,42,38,.14);
+    --glow:rgba(255,255,255,.6); --edge:rgba(255,255,255,.55);
+    --amb:brightness(1.06) saturate(1.05); --art-bg:#d9d2c4; --ph-a:#c9dcd3; --ph-b:#e6e0d3; --ph-c:#e8c8cf;
+    --sheet:#f4eee2; --sheet-ink:#2b2620; --sheet-sub:#6f665a; --sheet-line:#d6cbb6; --field:#fffaf0; --sheet-accent:#9a4a36;
+    color-scheme:light;
+}
+body.th-dark{
+    --page:#0f1714; --np-bg:#14201c; --def-a:#3b5b52; --def-b:#5a2f3a;
+    --hi-rgb:246,236,216; --hi-ink:#1a1612; --sh-rgb:8,10,9;
+    --line:#5b7a70; --btn:rgba(10,14,12,.55); --cbtn:rgba(12,17,15,.92); --ring:rgba(246,236,216,.18);
+    --glow:rgba(0,0,0,.5); --edge:rgba(0,0,0,.45);
+    --amb:brightness(.5) saturate(1.15); --art-bg:#22302b; --ph-a:#3b5b52; --ph-b:#2a3d37; --ph-c:#5a2f3a;
+    --sheet:#18231f; --sheet-ink:#f1e8d6; --sheet-sub:#a9b5ab; --sheet-line:#33463f; --field:#0f1714; --sheet-accent:#e2aa4c;
+    color-scheme:dark;
+}
+/* 基本の色から作る色(body で作るので、上書きした色にもついてくる) */
+body{--hi:rgb(var(--hi-rgb)); --hi-sub:rgba(var(--hi-rgb),.78); --hi-mid:rgba(var(--hi-rgb),.55); --dim:rgba(var(--hi-rgb),var(--dimA)); --dim2:rgba(var(--hi-rgb),calc(var(--dimA)*.62))}
+
+*{box-sizing:border-box}
+html,body{margin:0; height:100%; overflow:hidden}
+body{background:var(--page); font-family:var(--ui-font); -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent}
+button{font:inherit; color:inherit}
+[hidden]{display:none !important}
+
+/* ===== 画面のまわり(広い画面のとき、背景をぼかして敷く) ===== */
+.ambient{position:fixed; inset:0; overflow:hidden; pointer-events:none; display:none}
+@media (min-width:560px) and (min-height:560px){ .ambient{display:block} }
+.ambient>img,.ambient>.np-def{position:absolute; inset:-10%; width:120%; height:120%; object-fit:cover; filter:blur(48px) var(--amb)}
+.ambient::after{content:""; position:absolute; inset:0; background:radial-gradient(ellipse at center,transparent 35%,var(--page) 100%)}
+
+/* ===== 画面 ===== */
+.stage{position:fixed; inset:0; display:grid; place-items:center}
+.np{position:relative; width:100%; height:100%; overflow:hidden; isolation:isolate; display:flex; flex-direction:column; color:var(--hi); background:var(--np-bg); font-family:var(--font); -webkit-user-select:none; user-select:none}
+/* スマホなど小さい画面では、縦横比の設定にかかわらず画面いっぱいに出す。広い画面ではカードにする */
+@media (min-width:560px) and (min-height:560px){ .np{width:min(30rem,calc(100% - 32px)); height:min(calc(100% - 48px),900px)} }
+/* 縦横比を決めたとき(広い画面だけ): 画面に収まるいちばん大きい大きさにする */
+@media (min-width:560px) and (min-height:560px){ body.fixed .np{height:auto; aspect-ratio:var(--ar); width:min(calc(100vw - 32px),calc((100dvh - 48px) * var(--ar)),44rem)} }
+.np-bg{position:absolute; inset:0; z-index:-2; overflow:hidden}
+.np-bg img{position:absolute; left:0; top:0; max-width:none; display:block; pointer-events:none; -webkit-user-drag:none} /* 大きさと位置は layoutBg() でトリミングに合わせて決める */
+.np-bg img,.ambient img{opacity:0; transition:opacity .6s}
+.np-bg img.ok,.ambient img.ok{opacity:1}
+/* 画像がないときの背景。ゆっくり色が動く */
+.np-def{position:absolute; inset:0; overflow:hidden; background:var(--np-bg)}
+.np-def::before,.np-def::after{content:""; position:absolute; width:110%; aspect-ratio:1; border-radius:50%}
+.np-def::before{left:-45%; top:-30%; background:radial-gradient(circle,var(--def-a) 0,transparent 62%); animation:drA 26s ease-in-out infinite alternate}
+.np-def::after{right:-55%; top:22%; background:radial-gradient(circle,var(--def-b) 0,transparent 62%); animation:drB 32s ease-in-out infinite alternate}
+@keyframes drA{to{transform:translate(16%,12%) scale(1.15)}}
+@keyframes drB{to{transform:translate(-14%,-10%) scale(1.1)}}
+/* 下に行くほど暗く。色・濃さ・範囲はカスタマイズから applyStyle() で組み立てる */
+.np-shade{position:absolute; inset:0; z-index:-1; pointer-events:none}
+
+/* 上の帯: 左右にボタン、まん中に好きな文字 */
+.np-top{display:grid; grid-template-columns:1fr minmax(0,auto) 1fr; align-items:center; gap:8px; padding:calc(50px + env(safe-area-inset-top)) 16px 0}
+.np-top .grp{display:flex; gap:8px}
+.np-top .grp.r{justify-self:end}
+.site-back{position:absolute; left:16px; top:calc(14px + env(safe-area-inset-top,0px)); z-index:4; display:inline-flex; align-items:center; height:28px; padding:0 12px; border-radius:999px; background:var(--btn); color:var(--hi); font-size:.76rem; text-decoration:none; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px)}
+.band{min-width:0; margin:0; text-align:center; font-size:.8rem; letter-spacing:.06em; color:var(--hi-sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 8px var(--glow)}
+
+.np-lyrics{position:relative; flex:1 1 auto; min-height:0; overflow:hidden; margin-top:8px;
+  -webkit-mask-image:var(--mask); mask-image:var(--mask)} /* いまの行の位置と見える範囲から作る */
+.ly-list{list-style:none; margin:0; padding:0 26px 45vh; transition:transform .75s cubic-bezier(.22,.8,.24,1); will-change:transform}
+.ly{display:block; width:100%; padding:8px 0; border:0; background:none; cursor:pointer; font-size:calc(clamp(1.3rem,5.4vw,1.6rem) * var(--lys,1)); line-height:1.42; text-align:var(--align,left);
+  color:var(--dim); filter:blur(calc(var(--d,0) * var(--blur,.7px))); transition:color .5s, filter .5s; overflow-wrap:anywhere}
+.ly>span{display:inline-block; max-width:100%; transform:scale(.94); transform-origin:var(--align,left) center; transition:transform .6s cubic-bezier(.22,.8,.24,1)}
+.ly.past{color:var(--dim2)}
+.ly.on{color:var(--hi); filter:none}
+.ly.on>span{transform:none; text-shadow:0 2px 0 var(--edge),0 0 14px var(--glow)}
+@media (hover:hover){ .ly:not(.on):hover{color:var(--hi-mid); filter:none} }
+/* カラオケ風: いまの行を左から塗っていく(--p は行の中での進み具合 0〜1) */
+.flow-kara .ly[data-k].on>span{color:transparent; text-shadow:none; -webkit-background-clip:text; background-clip:text;
+  background-image:linear-gradient(90deg,var(--hi) calc(var(--p,0) * 100% - var(--soft,0%)),var(--hi-mid) calc(var(--p,0) * 100% + var(--soft,0%)));
+  filter:drop-shadow(0 2px 0 var(--edge))}
+.ui-round{--soft:5%}
+
+.np-body{padding:0 24px calc(24px + env(safe-area-inset-bottom)); display:grid; text-align:var(--align,left); justify-items:var(--jalign,start)}
+/* 曲名・名前とジャケット画像 */
+.meta{display:flex; align-items:center; gap:14px; width:100%; max-width:100%}
+.np[data-align="right"] .meta{flex-direction:row-reverse}
+.meta-txt{min-width:0; flex:1}
+.np[data-align="center"] .meta::before{content:""; flex:none; width:40px} /* 中央そろえのとき、右のハートとつり合わせる */
+.art{position:relative; overflow:hidden; flex:none; width:64px; height:64px; display:block; box-shadow:0 6px 18px rgba(0,0,0,.4); pointer-events:none}
+/* ジャケット画像は枠の中で位置と大きさを決める(トリミング) */
+.art img,.bigart img{position:absolute; left:0; top:0; max-width:none; display:block; pointer-events:none; -webkit-user-drag:none}
+body.lay-art .meta .art{display:none}
+/* 中央の表示: 歌詞/ジャケット画像を大きく/なし */
+body.lay-art .np-lyrics,body.lay-none .np-lyrics{display:none}
+.center-art{position:relative; flex:1 1 auto; min-height:0; display:none; place-items:center; padding:20px 24px 12px}
+body.lay-art .center-art,body.lay-none .center-art{display:grid}
+body.lay-none .bigart-wrap{display:none}
+.bigart-wrap.shadow .bigart{box-shadow:0 20px var(--asb,26px) var(--ass,0px) rgba(0,0,0,var(--aso,.45)),0 4px 8px rgba(0,0,0,calc(var(--aso,.45) * .55))} /* 影のぼかし・範囲・濃さは設定で変えられる */
+.bigart{position:relative; overflow:hidden; width:var(--bas,200px); height:var(--bas,200px); background:var(--art-bg)}
+.ui-round .bigart{border-radius:10px}
+.art-ph{position:absolute; inset:0; display:grid; place-items:center; background:linear-gradient(140deg,var(--ph-a),var(--ph-b) 55%,var(--ph-c)); color:var(--hi-mid)}
+.art-ph svg{width:26%; height:26%; fill:currentColor}
+.np.crop .center-art{pointer-events:none}
+.np.crop-art .bigart,.np.crop-art .art{outline:2px dashed var(--accent); outline-offset:3px}
+.ui-round .art{border-radius:8px}
+.np-title{margin:0; font-weight:400; font-size:calc(1.6rem * var(--ts,1)); line-height:1.35; max-width:100%; overflow-wrap:anywhere; text-shadow:0 2px 0 var(--edge),0 0 12px var(--glow)}
+.np-name{margin:6px 0 0; font-size:calc(.95rem * var(--ns,1)); color:var(--hi-sub); max-width:100%; overflow-wrap:anywhere}
+/* 再生バー: 押したりドラッグしたりして位置を移せる */
+.bar{width:100%; margin-top:20px; cursor:pointer; touch-action:none; outline:none}
+.track-hit{padding:10px 0; margin:-10px 0}
+.track{position:relative; height:4px; background:rgba(var(--hi-rgb),.28)}
+.fill{position:absolute; left:0; top:0; bottom:0; background:var(--accent)}
+.knob{position:absolute; top:50%; width:12px; height:12px; margin:-6px 0 0 -6px; background:var(--hi); transition:transform .15s}
+@media (hover:hover){ .bar:hover .knob{transform:scale(1.3)} }
+.bar.seeking .knob{transform:scale(1.3)}
+.bar:focus-visible .track{outline:2px dashed var(--hi); outline-offset:6px}
+.nums{display:flex; justify-content:space-between; margin-top:8px; font-family:var(--ui-font); font-size:.78rem; color:var(--hi-sub); font-variant-numeric:tabular-nums}
+.ctl{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:16px; width:100%}
+.cbtn{position:relative; width:52px; height:52px; display:grid; place-items:center; border:0; padding:0; background:var(--line); color:var(--hi); cursor:pointer; transition:transform .12s}
+.cbtn::before{content:""; position:absolute; inset:2px; background:var(--cbtn); z-index:0}
+.cbtn.big{width:70px; height:70px; color:var(--hi-ink)}
+.cbtn.big::before{background:var(--hi)}
+.cbtn svg{position:relative; z-index:1; width:20px; height:20px; fill:currentColor; display:block}
+.cbtn.big svg{width:26px; height:26px}
+.cbtn:active{transform:translateY(1px)}
+/* ハート・リピート・シャッフル: 小さいボタン。オンのときはアクセントの色 */
+.cbtn.sm{flex:none; width:40px; height:40px; background:transparent}
+.cbtn.sm::before{background:transparent}
+.cbtn.sm svg,.ui-round .cbtn.sm svg{width:24px; height:24px}
+.cbtn.sm[aria-pressed="true"]{color:var(--accent)}
+.ibtn{position:relative; width:40px; height:40px; display:grid; place-items:center; border:0; padding:0; background:var(--line); color:var(--hi); cursor:pointer; transition:opacity .3s, transform .12s}
+.ibtn::before{content:""; position:absolute; inset:2px; background:var(--btn); z-index:0}
+.ibtn svg{position:relative; z-index:1; width:18px; height:18px; fill:currentColor; display:block}
+.ibtn:active{transform:translateY(1px)}
+.ibtn[aria-pressed="true"]::before{background:var(--accent)}
+.ibtn[aria-pressed="true"]{color:var(--accent-ink)}
+.custom{display:inline-flex; align-items:center; gap:10px; margin-top:24px; justify-self:center; padding:13px 28px; border:0; background:var(--accent); color:var(--accent-ink); font-family:var(--ui-font); font-size:1rem; cursor:pointer; transition:opacity .3s, transform .12s}
+.custom:active{transform:translateY(1px)}
+.custom svg{width:18px; height:18px; fill:currentColor}
+.np :focus-visible{outline:2px dashed var(--hi); outline-offset:3px}
+
+/* プレビュー中: 操作用のボタンを隠す(場所はそのまま残して、歌詞の位置がずれないようにする) */
+.np.preview #helpBtn, .np.preview #shotBtn, .np.preview .custom{opacity:0; pointer-events:none}
+.np.preview #pvBtn{opacity:0}
+.np.preview.peek #pvBtn{opacity:1}
+.np.preview:not(.peek), .np.preview:not(.peek) *{cursor:none}
+.pv-hint{position:absolute; left:50%; top:calc(20px + env(safe-area-inset-top)); transform:translateX(-50%); z-index:3; margin:0; padding:6px 12px; background:rgba(10,14,12,.7); color:var(--hi); font-family:var(--ui-font); font-size:.75rem; pointer-events:none; opacity:0; transition:opacity .3s; white-space:nowrap}
+.np.preview.peek .pv-hint{opacity:1}
+/* 画像として保存するあいだ: プレビューと同じ見た目にする */
+.np.shot .np-top .ibtn, .np.shot .custom{visibility:hidden}
+.np.shot .pv-hint{display:none}
+.np.shot .site-back,.np.frame .site-back,.np.rec .site-back,.np.crop .site-back{display:none}
+.np.preview .site-back{opacity:0; pointer-events:none}
+.np.shot .np-top,.np.frame .np-top,.np.rec .np-top{padding-top:calc(14px + env(safe-area-inset-top))}
+.np.shot *{transition:none !important}
+:is(.np.shot,.np.rec){border-radius:0 !important; clip-path:none !important; box-shadow:none !important} /* 書き出す画像・GIF・動画は四隅を丸めない(カードのふちの線と影も入れない) */
+/* テンプレート(透過 PSD)を書き出すあいだ: 背景画像・色の背景・グラデーションを抜き、ジャケットは白い四角にする */
+.np.frame{background:transparent; box-shadow:none}
+.np.frame .np-bg,.np.frame .np-shade,.np.frame .art-ph{display:none}
+.np.frame .bigart,.np.frame .art{background:#fff}
+.np.frame .bigart img,.np.frame .art img{visibility:hidden}
+.np.frame{border-radius:0 !important; clip-path:none !important} /* 外側の四隅の丸みをなくす */
+.np.frame .cbtn.sm{color:var(--hi)} /* テンプレートでは、オンの色も白にそろえる */
+.np.frame .bigart-wrap{filter:none} .np.frame .bigart{box-shadow:none !important} .np.frame .art{box-shadow:none} /* ジャケットの影をなくす */
+.np.frame,.np.frame *{text-shadow:none !important} .np.frame .ly>span{filter:none !important} /* 文字の影をなくす */
+body:not(.lay-art) .np.frame .art[hidden]{display:block !important} /* 歌詞の表示では、ジャケットを選んでいなくても曲名の横に白い四角を出す */
+/* PSD 用: 1つのまとまりだけを写す(ほかは隠す)。only-text テキスト / only-art ジャケット / only-ui ボタンなど / only-gray 再生バーの進んだ部分 / only-knob つまみ / only-icon 再生ボタンのアイコン */
+.np.only *{visibility:hidden !important}
+.np.only-text :is(#band,.np-title,.np-name,.nums,.ly),.np.only-text :is(#band,.np-title,.np-name,.nums,.ly) *{visibility:visible !important}
+.np.only-art :is(.bigart,.art){visibility:visible !important}
+.np.only-ui :is(.cbtn,.track,.knob),.np.only-ui :is(.cbtn,.track,.knob) *{visibility:visible !important}
+.np.only-ui .fill,.np.only-ui #play svg,.np.only-ui #play svg *{visibility:hidden !important} /* 再生ボタンの白丸は、アイコンを抜かない白ベタにする */
+.np.only-gray .fill,.np.only-knob .knob{visibility:visible !important}
+.np.only-icon #play svg,.np.only-icon #play svg *{visibility:visible !important}
+/* PSD の「ジャケット_影」: ジャケットは透明にして、影だけを写す(色と濃さは画面のまま) */
+.np.frame.only-shadow .bigart-wrap.shadow .bigart{visibility:visible !important; background:transparent !important; box-shadow:0 20px var(--asb,26px) var(--ass,0px) rgba(0,0,0,var(--aso,.45)),0 4px 8px rgba(0,0,0,calc(var(--aso,.45) * .55)) !important}
+.np.frame.only-shadow .art{visibility:visible !important; background:transparent !important; box-shadow:0 6px 18px rgba(0,0,0,.4) !important}
+/* プレイリスト画面のテンプレート: 再生画面と同じく、背景を抜き、画像は白い四角、文字と UI は白、再生ボタンは白丸に黒い ▶ */
+.np.frame.pl-open :is(.np-lyrics,.center-art,.np-body,#band){display:none !important} /* 下にかくれている再生画面は写さない */
+.np.frame .pl,.np.frame .pl-nav{background:transparent}
+.np.frame .pl-th{background:#fff !important}
+.np.frame .pl-cover{background:#fff !important} /* 再生画面と同じく、画像は白い四角にする */
+.np.frame.only-art .pl-cover{background:linear-gradient(to bottom,#fff 0,#fff 45%,rgba(255,255,255,0) 100%) !important} /* PSD の「ジャケット」レイヤーだけは、画面と同じく下に向かって消える白にする */
+.np.frame .pl{overflow:hidden} .np.frame .pl-list{flex:1 1 0; min-height:0; overflow:hidden} .np.frame .pl-nav{position:static} /* 曲のリストの下のふちは templatePsd() で透明に近づける */ /* 下のメニューに曲が重ならないよう、曲のリストはメニューの上で切る */
+.np.frame .pl-cover::after{display:none}
+.np.frame :is(.pl-cover img,.pl-ph,.pl-th img,.pl-th svg){visibility:hidden}
+.np.frame .pl-av{background:var(--hi); color:var(--hi-ink)} /* 作った人のアイコンは、白い丸に黒い人のマーク */
+.np.frame .pl-play{background:var(--hi); color:var(--hi-ink)}
+.np.frame :is(.pl-row.cur .pl-tx b,.pib[aria-pressed="true"]){color:var(--hi)} /* オンの色・いまの曲の色も白にそろえる */
+.np.only-text :is(.pl-title,.pl-desc,.pl-by>span:not(.pl-av),.pl-meta,.pl-tx,.pl-nav span),.np.only-text :is(.pl-title,.pl-desc,.pl-by>span:not(.pl-av),.pl-meta,.pl-tx,.pl-nav span) *{visibility:visible !important}
+.np.only.only-text .pl-nav span svg,.np.only.only-text .pl-nav span svg *{visibility:hidden !important} /* 下のメニューは文字だけ(アイコンは UI)。上の行より強く効くように .only を重ねる */
+.np.only-art :is(.pl-cover,.pl-th){visibility:visible !important}
+.np.frame .pl-add{display:none !important}
+.np.only-ui :is(.pib,.pl-play,.pl-av,.pl-more,.pl-nav svg),.np.only-ui :is(.pib,.pl-play,.pl-more,.pl-nav svg) *{visibility:visible !important}
+.np.only-ui .pl-play svg,.np.only-ui .pl-play svg *{visibility:hidden !important}
+.np.only-icon .pl-play svg,.np.only-icon .pl-play svg *{visibility:visible !important}
+.np.only-avatar .pl-av svg,.np.only-avatar .pl-av svg *{visibility:visible !important}
+/* GIF・動画を作るあいだ: ボタンは隠すが、動きはそのまま写す */
+.np.rec .np-top .ibtn, .np.rec .custom{visibility:hidden}
+.np.rec .pv-hint{display:none}
+
+/* トリミング中: 画面をドラッグして背景を動かす。歌詞と曲名は構図を見るために残す */
+.np.crop{cursor:grab; touch-action:none}
+.np.crop.dragging{cursor:grabbing}
+.np.crop .np-top,.np.crop .ctl,.np.crop .custom{visibility:hidden}
+.np.crop .np-lyrics,.np.crop .np-body{pointer-events:none}
+.np.crop::after{content:""; position:absolute; inset:0; z-index:2; pointer-events:none; box-shadow:inset 0 0 0 2px var(--accent)}
+.crop-bar{display:none; position:absolute; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:4; gap:10px; padding:12px 14px; cursor:auto;
+  background:rgba(10,14,12,.86); color:#f1e8d6; font-family:var(--ui-font); --sheet-ink:#f1e8d6; --sheet-sub:#a9b5ab; --sheet-line:#5b7a70}
+.np.crop .crop-bar{display:grid}
+.crop-bar p{margin:0; font-size:.76rem; color:var(--sheet-sub); line-height:1.6}
+.crop-bar .range span{font-size:.8rem}
+.crop-bar .foot2{display:flex; justify-content:space-between; gap:8px}
+.ui-round .crop-bar{border-radius:16px}
+
+/* お知らせ(画像の保存など) */
+.toast{position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); z-index:10; transform:translate(-50%,10px); max-width:calc(100% - 32px); padding:9px 16px; background:rgba(10,14,12,.9); color:#f1e8d6; font-size:.8rem; pointer-events:none; opacity:0; transition:opacity .25s, transform .25s}
+.toast.on{opacity:1; transform:translate(-50%,0)}
+/* テンプレートを作るあいだ: 画面の切りかわり(点滅)を見せないよう、上をおおう */
+.cap-cover{position:fixed; inset:0; z-index:9; display:none; place-items:center; align-content:center; gap:14px; background:var(--page); color:var(--hi-sub); font-family:var(--ui-font); font-size:.85rem}
+body.cap .cap-cover{display:grid}
+.cap-cover i{width:28px; height:28px; border:3px solid rgba(var(--hi-rgb),.2); border-top-color:var(--accent); border-radius:50%; animation:capSpin .9s linear infinite}
+@keyframes capSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){ .cap-cover i{animation:none} }
+.ui-round .toast{border-radius:999px}
+
+
+/* ===== プレイリスト画面(再生画面の上に重ねて出す) ===== */
+.np-top{position:relative; z-index:3}
+.np-top #backBtn{display:none}
+.np.pl-open .np-top #backBtn{display:grid}
+.np.pl-open .np-top #plBtn,.np.pl-open .band{visibility:hidden}
+.pl{display:none; position:absolute; inset:0; z-index:2; overflow-y:auto; overscroll-behavior:contain; background:var(--np-bg); color:var(--hi); font-family:var(--ui-font); scrollbar-width:none}
+.pl::-webkit-scrollbar{display:none}
+.np.pl-open .pl{display:flex; flex-direction:column}
+.pl-cover{position:relative; flex:none; aspect-ratio:1/.86; max-height:52%; overflow:hidden; background:linear-gradient(140deg,var(--ph-a),var(--ph-b) 55%,var(--ph-c))}
+.pl-cover img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none}
+.pl-cover .pl-ph{position:absolute; inset:0; display:grid; place-items:center; color:var(--hi-mid)} .pl-cover .pl-ph svg{width:22%; height:22%; fill:currentColor}
+.pl-cover::after{content:""; position:absolute; inset:0; background:linear-gradient(to bottom,rgba(0,0,0,.25) 0,transparent 28%,transparent 45%,var(--np-bg) 100%)}
+.pl-title{position:absolute; left:18px; right:18px; bottom:8px; z-index:1; margin:0; font-family:var(--font); font-weight:700; font-size:calc(2rem * var(--ts,1)); line-height:1.15; overflow-wrap:anywhere; text-shadow:0 2px 12px var(--glow)}
+.pl-info{padding:8px 18px 4px}
+.pl-desc{margin:0; font-size:.8rem; line-height:1.55; color:var(--hi-sub); white-space:pre-line; overflow-wrap:anywhere}
+.pl-by{display:flex; align-items:center; gap:6px; margin:8px 0 0; font-size:.76rem; color:var(--hi-sub)} .pl-by b{color:var(--hi); font-weight:700; margin:0 4px 0 2px} /* 「が作成」との間をあける。編集の枠もこの余白の中に収まる */
+.pl-av{width:20px; height:20px; display:grid; place-items:center; border-radius:50%; background:var(--accent); color:var(--accent-ink)} .pl-av svg{width:14px; height:14px; fill:currentColor}
+.pl-meta{margin:6px 0 0; font-size:.72rem; color:var(--hi-mid); font-variant-numeric:tabular-nums}
+.pl-act{display:flex; align-items:center; gap:6px; margin-top:6px}
+.pl-act .sp{flex:1}
+.pib{width:38px; height:38px; display:grid; place-items:center; padding:0; border:0; background:none; color:var(--hi-sub); cursor:pointer; border-radius:50%}
+.pib svg{width:24px; height:24px; fill:currentColor} .pib[aria-pressed="true"]{color:var(--accent)}
+.pl-play{width:54px; height:54px; display:grid; place-items:center; padding:0; border:0; border-radius:50%; background:var(--accent); color:var(--accent-ink); cursor:pointer; transition:transform .12s}
+.pl-play:active{transform:scale(.94)} .pl-play svg{width:26px; height:26px; fill:currentColor}
+.pl-list{list-style:none; margin:4px 0 0; padding:0 0 12px; flex:1 0 auto}
+.pl-row{width:100%; display:grid; grid-template-columns:46px minmax(0,1fr) 28px; align-items:center; gap:12px; padding:7px 14px 7px 18px; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer}
+.pl-row:hover{background:rgba(var(--hi-rgb),.06)}
+.pl-th{position:relative; width:46px; height:46px; overflow:hidden; border-radius:4px; display:grid; place-items:center}
+.pl-th img{width:100%; height:100%; object-fit:cover} .pl-th svg{width:46%; height:46%; fill:rgba(255,255,255,.75)}
+.pl-tx{min-width:0} .pl-tx b,.pl-tx small{display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+.pl-tx b{font-weight:400; font-size:.9rem} .pl-tx small{margin-top:2px; font-size:.74rem; color:var(--hi-sub)}
+.pl-row.cur .pl-tx b{color:var(--accent)}
+.pl-more{display:grid; place-items:center; color:var(--hi-mid)} .pl-more svg{width:20px; height:20px; fill:currentColor}
+.pl-nav{position:sticky; bottom:0; z-index:1; display:grid; grid-template-columns:repeat(4,1fr); padding:14px 6px calc(8px + env(safe-area-inset-bottom)); background:linear-gradient(to top,var(--np-bg) 62%,transparent)}
+.pl-nav span{display:grid; justify-items:center; gap:3px; font-size:.62rem; color:var(--hi-sub)} .pl-nav svg{width:24px; height:24px; fill:currentColor}
+.pl-nav span.on{color:var(--hi)}
+
+/* プレイリストの編集: 右上の鉛筆で切りかえる。書きかえられる所に細い枠を出す */
+.np-top #plEditBtn{display:none}
+.np.pl-open .np-top #plEditBtn{display:grid}
+.np.pl-edit .pl [contenteditable]{outline:1px solid rgba(var(--hi-rgb),.4); outline-offset:1px; border-radius:3px; cursor:text; -webkit-user-select:text; user-select:text; min-width:2em}
+.np.pl-edit .pl [contenteditable]:focus{outline-color:var(--accent)}
+.np.pl-edit .pl [contenteditable]:empty::before{content:attr(data-ph); color:var(--hi-mid)}
+.np.pl-edit .pl-tx b,.np.pl-edit .pl-tx small{white-space:normal; text-overflow:clip}
+/* 編集中も並びは変えない。枠は細い線で、文字(y などの下に出る部分も)がはみ出さない大きさにする */
+.np.pl-edit .pl-title{outline-offset:3px} .np.pl-edit .pl [contenteditable]#plBy{margin:0 4px 0 2px; padding:0; outline-offset:1px} /* 作った人の枠は、アイコンや「が」に重ならないように .np.pl-edit .pl-tx [contenteditable]{outline-offset:0}
+.np.pl-edit .pl [contenteditable]{margin-left:-4px; margin-right:-4px; padding-left:4px; padding-right:4px} /* 枠だけ左右に広げ、文字の位置は変えない */
+/* 曲名と名前は1つの枠にまとめ、あいだに線を引いて入力の行を分ける */
+.np.pl-edit .pl-tx{margin:0 -4px; padding:0 4px; outline:1px solid rgba(var(--hi-rgb),.4); outline-offset:1px; border-radius:3px}
+.np.pl-edit .pl-tx:focus-within{outline-color:var(--accent)}
+.np.pl-edit .pl-tx [contenteditable],.np.pl-edit .pl-tx [contenteditable]:focus{outline:none}
+.np.pl-edit .pl-tx [contenteditable]{border-radius:0} /* 区切り線の端が丸くならないように */
+.np.pl-edit .pl-tx small{box-shadow:-1px -1px 0 rgba(var(--hi-rgb),.3),1px -1px 0 rgba(var(--hi-rgb),.3)} /* 枠の左右の線までまっすぐ届く区切り線 */
+.np.pl-edit .pl-cover{cursor:pointer}
+.pl-cover-ed{display:none; position:absolute; left:50%; top:42%; z-index:1; transform:translate(-50%,-50%); align-items:center; gap:8px}
+.np.pl-edit .pl-cover-ed{display:flex} .np.pl-edit .pl-ph{visibility:hidden} /* 編集中は仮の絵の代わりに「画像を変える」を出す */
+.pl-cover-ed span,.pl-cover-ed button{display:flex; align-items:center; gap:6px; padding:8px 14px; border:0; border-radius:999px; background:rgba(0,0,0,.55); color:#fff; font:inherit; font-size:.78rem; cursor:pointer; white-space:nowrap}
+.pl-cover-ed svg{width:16px; height:16px; fill:currentColor}
+.pl-del{display:none; width:28px; height:28px; place-items:center; padding:0; border:0; border-radius:50%; background:none; color:var(--hi-sub); cursor:pointer}
+.pl-del svg{width:18px; height:18px; fill:currentColor}
+.np.pl-edit .pl-row{cursor:default} .np.pl-edit .pl-row:hover{background:none}
+.np.pl-edit .pl-more{display:none} .np.pl-edit .pl-del{display:grid}
+.pl-add{display:none; align-items:center; gap:8px; margin:0 18px 12px; padding:10px 14px; border:2px dashed rgba(var(--hi-rgb),.35); border-radius:10px; background:none; color:var(--hi-sub); font:inherit; font-size:.85rem; cursor:pointer}
+.pl-add svg{width:18px; height:18px; fill:currentColor}
+.np.pl-edit .pl-add{display:flex}
+/* 保存するときは、編集の印を写さない */
+:is(.np.shot,.np.rec) .pl [contenteditable]{outline:none !important}
+:is(.np.shot,.np.rec) :is(.pl-cover-ed,.pl-del,.pl-add){display:none !important}
+:is(.np.shot,.np.rec).pl-edit .pl-more{display:grid}
+
+/* 歌詞に時間を入れるボタン。広い画面では欄の枠の外(すぐ下)に固定、スマホでは書いているあいだキーボードの上についてくる丸いボタン */
+.ly-tools{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:8px}
+.ly-tools .btn{display:inline-flex; align-items:center; gap:4px}
+.ly-tools .btn svg{width:16px; height:16px; fill:currentColor}
+.ly-tools small{font-size:.72rem; color:var(--sheet-sub)}
+.ly-fab{position:fixed; right:14px; bottom:14px; z-index:5; display:none; align-items:center; gap:8px; padding:0; border:0; background:none; font:inherit; cursor:pointer}
+.ly-fab span{padding:4px 10px; border-radius:999px; background:var(--sheet); border:2px solid var(--sheet-line); color:var(--sheet-ink); font-size:.74rem}
+.ly-fab b{width:48px; height:48px; display:grid; place-items:center; border-radius:50%; background:var(--accent); color:var(--accent-ink); box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.ly-fab b svg{width:26px; height:26px; fill:currentColor}
+@media (max-width:559px){ .ly-tools{display:none} .ly-fab.on{display:flex} }
+
+/* 使い方: 項目ごとに横にスライドして見る。上の見出しの列と下の前へ/次へでも切り替えられる */
+#helpDlg{height:min(86vh,760px)}
+@media (max-width:559px){ #helpDlg{height:88vh} }
+#helpDlg .dlg{height:100%}
+.hnav{display:flex; gap:6px; overflow-x:auto; scroll-padding-inline:16px; padding:10px 16px; border-bottom:2px solid var(--sheet-line); scrollbar-width:none; flex:none}
+.hnav::-webkit-scrollbar{display:none}
+.hnav button{flex:none; padding:6px 12px; border:2px solid var(--sheet-line); background:none; color:var(--sheet-ink); font:inherit; font-size:.78rem; cursor:pointer; white-space:nowrap}
+.ui-round .hnav button{border-radius:999px}
+.hnav button[aria-selected="true"]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.htrack{flex:1 1 auto; min-height:0; display:flex; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; scrollbar-width:none}
+.htrack::-webkit-scrollbar{display:none}
+.htrack>.help-sec{flex:0 0 100%; min-width:0; margin:0; padding:12px 16px 20px; box-sizing:border-box; overflow-y:auto; overscroll-behavior:contain; scroll-snap-align:start; scroll-snap-stop:always}
+.hfoot{flex:none; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 16px calc(10px + env(safe-area-inset-bottom)); border-top:2px solid var(--sheet-line)}
+.hfoot span{font-size:.76rem; color:var(--sheet-sub); font-variant-numeric:tabular-nums}
+.hfoot .btn:disabled{opacity:.4; cursor:default}
+
+/* ===== UI: ふつうの角丸 ===== */
+.ui-round .cbtn,.ui-round .cbtn::before,.ui-round .ibtn,.ui-round .ibtn::before{border-radius:50%}
+.ui-round .cbtn{background:transparent}
+.ui-round .cbtn::before{inset:0; background:transparent}
+.ui-round .cbtn.big::before{background:var(--hi)}
+.ui-round .cbtn:active{transform:scale(.92)}
+.ui-round .ibtn{background:transparent}
+.ui-round .ibtn::before{inset:0; background:var(--btn); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px)}
+.ui-round .cbtn svg{width:30px; height:30px}
+.ui-round .knob{border-radius:50%}
+.ui-round .track,.ui-round .fill{border-radius:2px}
+.ui-round .custom{border-radius:999px}
+@media (min-width:560px) and (min-height:560px){ .ui-round .np{border-radius:34px; box-shadow:0 0 0 2px var(--ring),0 30px 80px -24px rgba(0,0,0,.45)} }
+
+/* ===== ポップアップ ===== */
+dialog{border:0; padding:0; margin:auto; width:min(30rem,calc(100% - 24px)); max-height:min(86vh,760px); background:var(--sheet); color:var(--sheet-ink); font-family:var(--ui-font)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+@media (max-width:559px){ dialog{width:100%; max-width:100%; margin:auto 0 0; max-height:88vh} }
+.ui-round dialog{border-radius:20px 20px 0 0}
+@media (min-width:560px) and (min-height:560px){ .ui-round dialog{border-radius:20px} }
+.dlg{display:flex; flex-direction:column; max-height:inherit}
+.dlg-head{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:14px 16px 12px; border-bottom:2px solid var(--sheet-line)}
+.dlg-head h2{margin:0; font-size:1rem; font-weight:400}
+.dlg-body{overflow-y:auto; overscroll-behavior:contain; padding:4px 16px 22px}
+.close{border:2px solid var(--sheet-line); background:none; padding:6px 12px; font-size:.82rem; cursor:pointer; color:var(--sheet-ink)}
+.ui-round .close{border-radius:999px}
+
+/* 設定のまとまり */
+.grp-ttl{margin:18px 0 0; padding:0 0 6px; font-size:.78rem; font-weight:400; color:var(--sheet-accent); letter-spacing:.08em; border-bottom:2px solid var(--sheet-line)}
+.grp-ttl:first-child,.cpage>.grp-ttl:first-child{margin-top:10px}
+/* カスタマイズのページ切りかえ(再生画面/プレイリスト) */
+.ctabs{position:sticky; top:-4px; z-index:2; display:flex; gap:6px; margin:-4px -16px 0; padding:10px 16px; background:var(--sheet); border-bottom:2px solid var(--sheet-line)}
+.ctabs button{flex:1; padding:8px 10px; border:2px solid var(--sheet-line); background:none; color:var(--sheet-ink); font:inherit; font-size:.85rem; cursor:pointer}
+.ui-round .ctabs button{border-radius:999px}
+.ctabs button[aria-selected="true"]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.fld{padding:14px 0; border-bottom:2px dotted var(--sheet-line)}
+.fld:has(+ .grp-ttl),.fld:has(+ .foot){border-bottom:0}
+.fld>label,.fld>.lbl{display:block; font-size:.82rem; color:var(--sheet-sub); margin-bottom:8px}
+.fld .help{font-size:.74rem; color:var(--sheet-sub); margin:6px 0 0; line-height:1.6}
+.fld .help code{font-family:inherit; background:var(--field); padding:0 4px}
+.in{width:100%; min-width:0; font:inherit; font-size:16px; color:var(--sheet-ink); background:var(--field); border:2px solid var(--sheet-line); padding:9px 12px; outline:none}
+.in:focus{border-color:var(--accent)}
+textarea.in{min-height:9rem; resize:vertical; line-height:1.7}
+.ui-round .in{border-radius:12px}
+.seg{display:flex; flex-wrap:wrap; gap:6px}
+.seg button{flex:1 1 auto; min-width:4.5em; padding:9px 10px; border:2px solid var(--sheet-line); background:none; color:var(--sheet-ink); font-size:.85rem; cursor:pointer}
+.seg button:disabled{opacity:.5; cursor:default}
+.prog{height:6px; overflow:hidden; border-radius:3px; background:var(--sheet-line)}
+.prog span{display:block; width:0; height:100%; background:var(--accent); transition:width .2s}
+.seg button[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.ui-round .seg button{border-radius:999px}
+.row{display:flex; gap:8px; align-items:center; margin-top:8px}
+.row .in{flex:1}
+.range{display:flex; align-items:center; gap:12px}
+.range input{flex:1; min-width:0; accent-color:var(--accent)}
+.range output{min-width:5.5em; text-align:right; font-size:.85rem; color:var(--sheet-ink); font-variant-numeric:tabular-nums}
+.file{position:absolute; width:1px; height:1px; opacity:0; pointer-events:none}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:9px 14px; border:2px solid var(--sheet-line); background:none; color:var(--sheet-ink); font-size:.85rem; cursor:pointer; white-space:nowrap}
+.btn.main{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.ui-round .btn{border-radius:999px}
+.thumb{width:56px; height:56px; object-fit:cover; border:2px solid var(--sheet-line); display:block}
+.ui-round .thumb{border-radius:10px}
+.est{font-size:.76rem; color:var(--sheet-sub); min-height:1em; margin:6px 0 0}
+.btn.sm{padding:5px 10px; font-size:.76rem}
+/* ひとつの項目の中の小さな行(色・濃さ・範囲など) */
+.sub{display:grid; grid-template-columns:6.2em 1fr; align-items:center; gap:10px; margin-top:8px}
+.sub:first-of-type{margin-top:0}
+.sub>span{font-size:.78rem; color:var(--sheet-ink)}
+.mode-tag{display:block; font-size:.66rem; color:var(--sheet-sub)} /* 「ライト用」「ダーク用」 */
+.clr{display:flex; align-items:center; gap:10px}
+.clr input[type=color]{width:44px; height:32px; padding:2px; border:2px solid var(--sheet-line); background:var(--field); cursor:pointer}
+.ui-round .clr input[type=color]{border-radius:8px}
+.clr output{flex:1; font-size:.8rem; font-variant-numeric:tabular-nums}
+/* 項目の見出しと、その項目をまとめてはじめの値に戻すボタン */
+.lbl-row{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px}
+.lbl-row .lbl{font-size:.82rem; color:var(--sheet-sub)}
+.btn:disabled{opacity:.4; cursor:default}
+/* 書体の見本 */
+.fonts{display:grid; grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr)); gap:6px}
+.fonts button{display:grid; gap:2px; padding:9px 10px; text-align:left; border:2px solid var(--sheet-line); background:none; color:var(--sheet-ink); cursor:pointer}
+.fonts button b{font-weight:400; font-size:1.05rem; line-height:1.3; overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+.fonts button small{font-size:.68rem; color:var(--sheet-sub)}
+.fonts button[aria-pressed="true"]{border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+.ui-round .fonts button{border-radius:12px}
+/* 設定の保存枠 */
+.presets{list-style:none; margin:10px 0 0; padding:0; display:grid; gap:6px}
+.presets li{display:flex; align-items:center; gap:6px; padding:8px 10px; border:2px solid var(--sheet-line)}
+.ui-round .presets li{border-radius:12px}
+.presets .nm{flex:1; min-width:0}
+.presets .nm b{display:block; min-width:0; font-weight:400; font-size:.85rem; overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+/* 名前の横の鉛筆: 押すとその場で名前を変えられる */
+.presets .nmrow{display:flex; align-items:center; gap:2px; min-width:0}
+.presets .ren{flex:none; width:26px; height:26px; display:grid; place-items:center; padding:0; border:0; background:none; color:var(--sheet-sub); cursor:pointer; border-radius:6px}
+.presets .ren:hover{color:var(--sheet-ink)} .presets .ren svg{width:15px; height:15px; fill:currentColor}
+.presets .nm-in{width:100%; min-width:0; font:inherit; font-size:.85rem; padding:3px 6px; border:2px solid var(--accent); border-radius:6px; background:var(--field); color:var(--sheet-ink)}
+.presets .nm small{font-size:.68rem; color:var(--sheet-sub)}
+.presets .none{border-style:dashed; color:var(--sheet-sub); font-size:.78rem; justify-content:center}
+.presets li.on{border-color:var(--accent)}
+.presets .now{flex:none; padding:3px 10px; font-size:.72rem; background:var(--accent); color:var(--accent-ink); border-radius:999px}
+.foot{display:flex; justify-content:space-between; gap:10px; padding-top:18px; margin-top:4px; border-top:2px solid var(--sheet-line)}
+
+/* 確認(ブラウザの confirm() が出ない環境でも使えるように、ページの中に持つ) */
+#askDlg{width:min(24rem,calc(100% - 32px)); margin:auto}
+#askDlg .ask-body{padding:18px 18px 16px; display:grid; gap:16px}
+#askDlg p{margin:0; font-size:.88rem; line-height:1.75; text-align:center}
+#askDlg .ask-btns{display:flex; flex-wrap:wrap; justify-content:center; gap:8px}
+#askDlg .ask-btns.row1{flex-wrap:nowrap} /* 折り返さず横1列に並べる */
+#askDlg .btn.danger{background:#b4513c; border-color:#b4513c; color:#fff}
+.ui-round #askDlg{border-radius:20px}
+
+/* ヘルプ */
+.help-sec{margin:16px 0 0}
+.help-sec:first-child{margin-top:8px}
+.help-sec h3{margin:0; padding-bottom:6px; font-size:.78rem; font-weight:400; color:var(--sheet-accent); letter-spacing:.08em; border-bottom:2px solid var(--sheet-line)}
+.help-list{margin:0; padding:0; list-style:none}
+.help-list>li{display:grid; grid-template-columns:6em 1fr; gap:10px; padding:9px 0; border-bottom:2px dotted var(--sheet-line); line-height:1.75; font-size:.86rem}
+.help-list>li:last-child{border-bottom:0}
+.help-list b{align-self:start; display:flex; flex-wrap:wrap; align-items:center; gap:4px; min-height:calc(.86rem * 1.75); font-weight:400; color:var(--sheet-accent); font-size:.78rem; line-height:1.4} /* 右の説明の1行目と高さをそろえる */
+@media (max-width:330px){ .help-list>li{grid-template-columns:1fr; gap:0} }
+.help-list code,.help-list kbd{font-family:inherit; background:var(--field); padding:1px 5px; white-space:nowrap}
+.help-list ul{margin:4px 0 0; padding-left:1.1em}
+.help-steps{margin:10px 0 0; padding-left:1.4em; display:grid; gap:4px; font-size:.86rem; line-height:1.7}
+.help-steps li::marker{color:var(--sheet-accent)}
+.help-note{margin:8px 0 0; font-size:.78rem; line-height:1.7; color:var(--sheet-sub)}
+.help-link{padding:0; border:0; background:none; font:inherit; color:var(--sheet-accent); text-decoration:underline; text-underline-offset:3px; cursor:pointer}
+.help-sec{scroll-margin-top:8px}
+/* 使い方の中で、画面のアイコンとボタンをそのままの見た目で出す */
+.hic{display:inline-grid; place-items:center; box-sizing:border-box; width:1.5em; height:1.5em; margin:0 .15em; vertical-align:0; border-radius:50%; background:var(--field); border:1px solid var(--sheet-line); color:var(--sheet-ink)} /* 文字の大きさに合わせ、文字の上下のまん中にそろえる */
+.hic svg{width:.85em; height:.85em; fill:currentColor; display:block}
+.help-list b .hic{margin:0; font-size:.86rem} /* 見出しのアイコンも、説明の文字と同じ大きさにする */
+.hbtn{display:inline-flex; align-items:center; gap:4px; padding:1px 9px; border:1px solid var(--sheet-line); border-radius:999px; font-size:.76rem; line-height:1.6; white-space:nowrap; color:var(--sheet-ink); vertical-align:1px}
+.hbtn.main{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.hbtn svg{width:12px; height:12px; fill:currentColor; display:block}
+.help-list b .hbtn{font-size:.74rem}
+
+@media (prefers-reduced-motion:reduce){ .ly-list,.ly,.ly>span{transition:none} .np-def::before,.np-def::after{animation:none} }
+</style>
+</head>
+<body class="ui-round">
+<div class="ambient" id="ambient" aria-hidden="true"></div>
+<div class="stage">
+  <section class="np" id="np" aria-label="再生画面">
+    <a class="site-back" href="../../">‹ ツール一覧</a>
+    <div class="np-bg" id="bg" aria-hidden="true"></div>
+    <div class="np-shade" id="shade" aria-hidden="true"></div>
+    <p class="pv-hint" aria-hidden="true">右上のボタンか Esc でプレビューを終わります</p>
+    <div class="np-top">
+      <div class="grp">
+        <button type="button" class="ibtn" id="backBtn" aria-label="再生画面にもどる"><i data-ic="back"></i></button>
+        <button type="button" class="ibtn" id="helpBtn" aria-label="使い方"><i data-ic="help"></i></button>
+        <button type="button" class="ibtn" id="shotBtn" aria-label="画像・GIF・動画で保存"><i data-ic="camera"></i></button>
+      </div>
+      <p class="band" id="band"></p>
+      <div class="grp r">
+        <button type="button" class="ibtn" id="plBtn" aria-label="プレイリストを開く"><i data-ic="list"></i></button>
+        <button type="button" class="ibtn" id="plEditBtn" aria-label="プレイリストを編集"><i data-ic="pencil"></i></button>
+        <button type="button" class="ibtn" id="pvBtn" aria-label="プレビュー" aria-pressed="false"><i data-ic="eye"></i></button>
+      </div>
+    </div>
+    <div class="pl" id="pl" aria-label="プレイリスト">
+      <div class="pl-cover" id="plCover"><img id="plImg" alt="" hidden draggable="false"><div class="pl-ph" id="plPh" aria-hidden="true"><i data-ic="note"></i></div>
+        <div class="pl-cover-ed"><span><i data-ic="camera"></i>画像を変える</span><button type="button" id="plImgDel" hidden>外す</button></div>
+        <h2 class="pl-title" id="plTitle" data-ph="プレイリスト名"></h2><input id="plFile" class="file" type="file" accept="image/*" tabindex="-1" aria-hidden="true"></div>
+      <div class="pl-info">
+        <p class="pl-desc" id="plDesc" data-ph="説明"></p>
+        <p class="pl-by"><span class="pl-av" aria-hidden="true"><i data-ic="person"></i></span><span><b id="plBy" data-ph="あなた"></b>が作成</span></p>
+        <p class="pl-meta" id="plMeta"></p>
+        <div class="pl-act">
+          <button type="button" class="pib" aria-label="ライブラリに追加"><i data-ic="plusC"></i></button>
+          <button type="button" class="pib" aria-label="共有"><i data-ic="share"></i></button>
+          <button type="button" class="pib" aria-label="その他"><i data-ic="more"></i></button>
+          <span class="sp"></span>
+          <button type="button" class="pib" id="plShuf" aria-label="シャッフル" aria-pressed="false"><i data-ic="shuffle"></i></button>
+          <button type="button" class="pl-play" id="plPlay" aria-label="プレイリストを再生"><i data-ic="play"></i></button>
+        </div>
+      </div>
+      <ol class="pl-list" id="plList"></ol>
+      <button type="button" class="pl-add" id="plAdd"><i data-ic="plus"></i>曲を追加</button>
+      <nav class="pl-nav" aria-hidden="true"><span><i data-ic="home"></i>ホーム</span><span><i data-ic="search"></i>さがす</span><span class="on"><i data-ic="library"></i>ライブラリ</span><span><i data-ic="plus"></i>つくる</span></nav>
+    </div>
+    <div class="np-lyrics" id="lyBox" aria-label="歌詞"><ol class="ly-list" id="lyList"></ol></div>
+    <div class="center-art" id="centerArt"><div class="bigart-wrap" id="bigWrap"><div class="bigart" id="bigArt">
+      <img id="bigImg" alt="" hidden draggable="false">
+      <div class="art-ph" id="artPh" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18.5a3 3 0 1 1-2-2.83V5.5l12-2.5v12.5a3 3 0 1 1-2-2.83V7.1l-8 1.67v9.73Z"/></svg></div>
+    </div></div></div>
+    <div class="np-body">
+      <div class="meta">
+        <div class="art" id="artBox" hidden><img id="art" alt="" draggable="false"></div>
+        <div class="meta-txt"><h1 class="np-title" id="title"></h1><p class="np-name" id="name"></p></div>
+        <button type="button" class="cbtn sm" id="like" aria-label="お気に入り" aria-pressed="false"></button>
+      </div>
+      <div class="bar" id="bar" role="slider" tabindex="0" aria-label="再生位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="track-hit"><div class="track"><span class="fill" id="fill"></span><span class="knob" id="knob"></span></div></div>
+        <div class="nums" aria-hidden="true"><span id="tCur">00:00</span><span id="tAll">00:00</span></div>
+      </div>
+      <div class="ctl">
+        <button type="button" class="cbtn sm" id="rep" aria-label="リピート" aria-pressed="true"><i data-ic="repeat"></i></button>
+        <button type="button" class="cbtn" id="prev" aria-label="前の行"><i data-ic="prev"></i></button>
+        <button type="button" class="cbtn big" id="play" aria-label="一時停止"><i data-ic="pause"></i></button>
+        <button type="button" class="cbtn" id="next" aria-label="次の行"><i data-ic="next"></i></button>
+        <button type="button" class="cbtn sm" id="shuf" aria-label="シャッフル" aria-pressed="false"><i data-ic="shuffle"></i></button>
+      </div>
+      <button type="button" class="custom" id="customBtn"><i data-ic="tune"></i>カスタマイズ</button>
+    </div>
+    <div class="crop-bar" role="group" aria-label="背景のトリミング">
+      <p id="cropMsg">画面をドラッグして位置を、スライダー(またはピンチ・ホイール)で大きさを決めます。</p>
+      <div class="range"><span>拡大</span><input id="cZoom" type="range" min="1" max="4" step="0.01" aria-label="背景の拡大"><output id="cZoomOut"></output></div>
+      <div class="foot2"><button type="button" class="btn sm" id="cReset">中央に戻す</button><button type="button" class="btn sm main" id="cDone">完了</button></div>
+    </div>
+  </section>
+</div>
+<p class="toast" id="toast" role="status"></p>
+<audio id="aud" preload="auto" hidden></audio>
+<div class="cap-cover" aria-hidden="true"><i></i><p style="margin:0">テンプレートを作っています…</p></div>
+
+<!-- カスタマイズ -->
+<dialog id="customDlg" aria-labelledby="cTtl">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="cTtl">カスタマイズ</h2><button type="button" class="close" data-close>閉じる</button></div>
+    <div class="dlg-body" id="cBody">
+      <div class="ctabs" role="tablist" aria-label="カスタマイズのページ"><button type="button" role="tab" id="ctNp" data-page="np" aria-selected="true" aria-controls="cpNp">再生画面</button><button type="button" role="tab" id="ctPl" data-page="pl" aria-selected="false" aria-controls="cpPl">プレイリスト</button><button type="button" role="tab" id="ctSv" data-page="sv" aria-selected="false" aria-controls="cpSv">設定の保存</button></div>
+      <div class="cpage" id="cpNp" role="tabpanel" aria-labelledby="ctNp">
+      <h3 class="grp-ttl">曲の中身</h3>
+      <div class="fld"><label for="fTitle">曲名</label><input id="fTitle" class="in" type="text" maxlength="60" autocomplete="off"></div>
+      <div class="fld"><label for="fName">名前</label><input id="fName" class="in" type="text" maxlength="40" autocomplete="off"></div>
+      <div class="fld">
+        <span class="lbl">ジャケット画像</span>
+        <div class="row" style="margin-top:0; flex-wrap:wrap">
+          <img class="thumb" id="fArtThumb" alt="" hidden>
+          <input id="fArt" class="file" type="file" accept="image/*">
+          <label for="fArt" class="btn">画像を選ぶ</label>
+          <button type="button" class="btn" id="fArtCrop" hidden>トリミング</button>
+          <button type="button" class="btn" id="fArtDel" hidden>外す</button>
+        </div>
+        <p class="help">GIF・APNG・アニメーション WebP も、動いたまま使えます(20MB まで)。</p>
+        <p class="est" id="fArtEst" role="status">曲名の横に小さく出します。「画面」の「中央の表示」で、中央に大きく出すこともできます。</p>
+      </div>
+      <div class="fld">
+        <span class="lbl">音源</span>
+        <div class="row" style="margin-top:0; flex-wrap:wrap; align-items:center">
+          <input id="fAud" class="file" type="file" accept="audio/*">
+          <label for="fAud" class="btn">音源を選ぶ</label>
+          <button type="button" class="btn" id="fAudDel" hidden>外す</button>
+          <span class="help" id="fAudName" style="margin:0">なし</span>
+        </div>
+        <p class="est" id="fAudEst" role="status">はじめは音源なしです。選ぶと、歌詞と一緒に流れます(MP3・M4A・WAV など、60MB まで)。歌詞の <code>[01:23]</code> は音源の時間に合わせます。</p>
+      </div>
+      <div class="fld"><label for="fBand">上の帯の文字</label><input id="fBand" class="in" type="text" maxlength="40" autocomplete="off" placeholder="例: 再生中 / プレイリスト名"><p class="help">画面のいちばん上のまん中に小さく出ます。空にすると出しません。</p></div>
+      <div class="fld"><label for="fLyrics">歌詞</label><div class="ly-wrap"><textarea id="fLyrics" class="in" placeholder="1行ずつ順番に表示されます"></textarea>
+        <div class="ly-tools"><button type="button" class="btn sm" id="lyTime"><i data-ic="plus"></i>時間を入れる</button><small>書いている行の頭に [00:00] が入ります</small></div></div>
+        <p class="help">改行ごとに1行として流れます。空の行は飛ばします。<span id="fChars"></span></p>
+        <p class="help">行の頭に <code>[01:23]</code>(<code>[01:23.45]</code> もOK)と書くと、その時間で行が切り替わります。「＋ 時間を入れる」で <code>[00:00]</code> を入れられます。時間のない行は「再生スピード」の秒数ごとに進みます。</p>
+      </div>
+
+      <h3 class="grp-ttl">再生</h3>
+      <div class="fld">
+        <span class="lbl">再生時間</span>
+        <div class="seg" id="fTimeMode">
+          <button type="button" data-v="date">制作日時</button><button type="button" data-v="chars">歌詞の文字数</button><button type="button" data-v="custom">数字を入力</button>
+        </div>
+        <div class="row" id="rowDate"><input id="fDate" class="in" type="date" aria-label="制作日"></div>
+        <div class="row" id="rowCustom" hidden><input id="fCustom" class="in" type="text" inputmode="numeric" maxlength="12" placeholder="例: 03:45 / 1500" aria-label="再生時間"></div>
+        <p class="help" id="fTimeHelp"></p>
+      </div>
+      <div class="fld"><span class="lbl">再生スピード(1行あたりの時間)</span><div class="range"><input id="fSpeed" type="range" min="1" max="8" step="0.5" aria-label="1行あたりの秒数"><output id="fSpeedOut"></output></div><p class="help" id="fSpeedHelp"></p></div>
+      <div class="fld"><span class="lbl">歌詞の進み方</span><div class="seg" id="fFlow"><button type="button" data-v="line">1行ずつ光る</button><button type="button" data-v="kara">カラオケ風に塗る</button></div></div>
+      <div class="fld"><span class="lbl">最後まで行ったら</span><div class="seg" id="fEnd"><button type="button" data-v="loop">最初からくり返す</button><button type="button" data-v="stop">最後で止める</button></div></div>
+
+      <h3 class="grp-ttl">画面</h3>
+      <div class="fld"><span class="lbl">中央の表示</span><div class="seg" id="fLayout"><button type="button" data-v="lyrics">歌詞</button><button type="button" data-v="art">ジャケット画像</button><button type="button" data-v="none">なし</button></div><p class="help">「ジャケット画像」は画像を大きく出し、歌詞は出しません。「なし」は背景だけです。</p></div>
+      <div class="fld"><span class="lbl">ジャケット画像の影</span><div class="seg" id="fShadow"><button type="button" data-v="on">あり</button><button type="button" data-v="off">なし</button></div><p class="help">中央に大きく出したジャケット画像の後ろに、影を付けるかどうか。</p></div>
+      <div class="fld">
+        <div class="lbl-row"><span class="lbl">ジャケット画像の影の調整</span><button type="button" class="btn sm" data-reset="asBlur,asOp,asSize">元に戻す</button></div>
+        <div class="sub"><span>ぼかし</span><div class="range"><input type="range" data-s="asBlur" min="0" max="80" step="2" aria-label="影のぼかしの強さ"><output data-o="asBlur"></output></div></div>
+        <div class="sub"><span>濃さ</span><div class="range"><input type="range" data-s="asOp" min="0" max="100" step="5" aria-label="影の濃さ"><output data-o="asOp"></output></div></div>
+        <div class="sub"><span>範囲</span><div class="range"><input type="range" data-s="asSize" min="-20" max="40" step="2" aria-label="影の範囲"><output data-o="asSize"></output></div></div>
+        <p class="help">影が「あり」のときに効きます。ぼかしでやわらかさ、範囲で大きさが変わります。</p></div>
+      <div class="fld"><span class="lbl">縦横比</span><div class="seg" id="fRatio"><button type="button" data-v="auto">合わせる</button><button type="button" data-v="9:16">9:16</button><button type="button" data-v="3:4">3:4</button><button type="button" data-v="4:5">4:5</button><button type="button" data-v="1:1">1:1</button></div><p class="help">パソコンなど広い画面用です。スマホではいつも画面いっぱいに出ます。</p></div>
+
+      <h3 class="grp-ttl">背景</h3>
+      <div class="fld">
+        <span class="lbl">背景画像</span>
+        <div class="row" style="margin-top:0; flex-wrap:wrap">
+          <img class="thumb" id="fBgThumb" alt="" hidden>
+          <input id="fBg" class="file" type="file" accept="image/*">
+          <label for="fBg" class="btn">画像を選ぶ</label>
+          <button type="button" class="btn" id="fBgCrop" hidden>トリミング</button>
+          <button type="button" class="btn" id="fBgDel" hidden>外す</button>
+        </div>
+        <p class="est" id="fBgEst" role="status">再生画面に画像をドラッグしても変えられます。</p>
+      </div>
+      <div class="fld">
+        <div class="lbl-row"><span class="lbl">グラデーション(画面の下ほど暗くする影)</span><button type="button" class="btn sm" data-reset="shC,shade,shRange">元に戻す</button></div>
+        <div class="sub"><span>色<small class="mode-tag" data-mode></small></span><div class="clr"><input type="color" data-c="shC" aria-label="グラデーションの色"><output data-o="shC"></output></div></div>
+        <div class="sub"><span>色味の自動調整</span><div class="seg" id="fShAuto" aria-label="グラデーションの色味の自動調整"><button type="button" data-v="on">オン</button><button type="button" data-v="off">オフ</button></div></div>
+        <div class="sub"><span>濃さ</span><div class="range"><input type="range" data-s="shade" min="0" max="160" step="5" aria-label="グラデーションの濃さ"><output data-o="shade"></output></div></div>
+        <div class="sub"><span>かかる範囲</span><div class="range"><input type="range" data-s="shRange" min="30" max="100" step="5" aria-label="グラデーションがかかる範囲"><output data-o="shRange"></output></div></div>
+        <p class="help">文字が読みにくいときは濃く・広く、画像を見せたいときは薄く・狭くします。色味の自動調整がオンなら、もう一方の配色用の色を自動で作ります。</p>
+      </div>
+
+      <h3 class="grp-ttl">文字</h3>
+      <div class="fld"><span class="lbl" id="fFontLbl">書体</span><div class="fonts" id="fFont" role="group" aria-labelledby="fFontLbl"></div><p class="help">どれも無料のフォント(SIL Open Font License)です。</p></div>
+      <div class="fld">
+        <div class="lbl-row"><span class="lbl">色と濃さ</span><button type="button" class="btn sm" data-reset="txt,dimA,blur">元に戻す</button></div>
+        <div class="sub"><span>文字の色<small class="mode-tag" data-mode></small></span><div class="clr"><input type="color" data-c="txt" aria-label="文字の色"><output data-o="txt"></output></div></div>
+        <div class="sub"><span>色味の自動調整</span><div class="seg" id="fTxtAuto" aria-label="文字の色味の自動調整"><button type="button" data-v="on">オン</button><button type="button" data-v="off">オフ</button></div></div>
+        <div class="sub"><span>ほかの行の濃さ</span><div class="range"><input type="range" data-s="dimA" min="10" max="80" step="2" aria-label="いまの行以外の歌詞の濃さ"><output data-o="dimA"></output></div></div>
+        <div class="sub"><span>ほかの行のぼかし</span><div class="range"><input type="range" data-s="blur" min="0" max="20" step="1" aria-label="いまの行以外の歌詞のぼかし"><output data-o="blur"></output></div></div>
+        <p class="help">歌詞・曲名・名前・上の帯・再生バーの色です。色味の自動調整がオンなら、もう一方の配色用に明るさを自動で直します。オフなら、ライト用とダーク用を別々に選びます。</p>
+      </div>
+      <div class="fld"><span class="lbl">歌詞の大きさ</span><div class="seg" id="fSize"><button type="button" data-v="s">小</button><button type="button" data-v="m">中</button><button type="button" data-v="l">大</button></div></div>
+      <div class="fld">
+        <div class="lbl-row"><span class="lbl">曲名・名前の大きさ</span><button type="button" class="btn sm" data-reset="tSize,nSize">元に戻す</button></div>
+        <div class="sub"><span>曲名</span><div class="range"><input type="range" data-s="tSize" min="60" max="180" step="5" aria-label="曲名の大きさ"><output data-o="tSize"></output></div></div>
+        <div class="sub"><span>名前</span><div class="range"><input type="range" data-s="nSize" min="60" max="180" step="5" aria-label="名前の大きさ"><output data-o="nSize"></output></div></div>
+      </div>
+      <div class="fld"><span class="lbl">文字揃え</span><div class="seg" id="fAlign"><button type="button" data-v="left">左</button><button type="button" data-v="center">中央</button><button type="button" data-v="right">右</button></div><p class="help">歌詞・曲名・名前にまとめてかかります。</p></div>
+
+      <h3 class="grp-ttl">歌詞の配置</h3>
+      <div class="fld">
+        <div class="lbl-row"><span class="lbl">位置と見える範囲</span><button type="button" class="btn sm" data-reset="lyPos,lyRange">元に戻す</button></div>
+        <div class="sub"><span>いまの行の位置</span><div class="range"><input type="range" data-s="lyPos" min="5" max="75" step="1" aria-label="いまの行の位置"><output data-o="lyPos"></output></div></div>
+        <div class="sub"><span>見える範囲</span><div class="range"><input type="range" data-s="lyRange" min="40" max="200" step="10" aria-label="前後の行が見える範囲"><output data-o="lyRange"></output></div></div>
+        <p class="help">「いまの行の位置」は、いま歌う行を上から何%に置くか。「見える範囲」を狭くすると、前後の行が早く消えます。</p>
+      </div>
+
+      <h3 class="grp-ttl">配色</h3>
+      <div class="fld"><span class="lbl">配色</span><div class="seg" id="fTheme"><button type="button" data-v="auto">端末に合わせる</button><button type="button" data-v="light">ライト</button><button type="button" data-v="dark">ダーク</button></div><p class="help">文字とグラデーションの色は、いま表示している配色(ライト/ダーク)用として選びます。</p></div>
+      <div class="fld">
+        <div class="lbl-row"><span class="lbl">あしらい色</span><button type="button" class="btn sm" data-reset="accent">元に戻す</button></div>
+        <div class="clr"><input type="color" data-c="accent" aria-label="あしらい色"><output data-o="accent"></output></div>
+        <p class="help">再生バーの進んだ部分と、カスタマイズボタンなどの色です。</p>
+      </div>
+
+      </div>
+      <div class="cpage" id="cpPl" role="tabpanel" aria-labelledby="ctPl" hidden>
+      <h3 class="grp-ttl">プレイリスト</h3>
+      <div class="fld"><label for="fPlName">プレイリスト名</label><input id="fPlName" class="in" type="text" maxlength="40" autocomplete="off" placeholder="プレイリスト"><p class="help">再生画面の「上の帯の文字」と同じです。どちらで変えても、両方が変わります。</p></div>
+      <div class="fld"><label for="fPlTracks">曲のリスト</label><textarea id="fPlTracks" class="in" data-k="plTracks" placeholder="曲名 / 名前"></textarea>
+        <p class="help">1行に1曲、「曲名 / 名前」と書きます。プレイリスト画面の右上の鉛筆からも、その場で直せます。</p></div>
+      <div class="fld">
+        <span class="lbl">プレイリストの画像</span>
+        <div class="row" style="margin-top:0; flex-wrap:wrap">
+          <img class="thumb" id="fPlcThumb" alt="" hidden>
+          <input id="fPlc" class="file" type="file" accept="image/*">
+          <label for="fPlc" class="btn">画像を選ぶ</label>
+          <button type="button" class="btn" id="fPlcDel" hidden>外す</button>
+        </div>
+        <p class="est" id="fPlcEst" role="status">プレイリスト画面のいちばん上に出ます。選んでいないときは、ジャケット画像を使います。</p>
+      </div>
+      <div class="fld"><label for="fPlDesc">説明</label><textarea id="fPlDesc" class="in" data-k="plDesc" rows="2" style="min-height:0" maxlength="200"></textarea></div>
+      <div class="fld"><label for="fPlBy">作った人</label><input id="fPlBy" class="in" type="text" data-k="plBy" maxlength="30" autocomplete="off" placeholder="あなた"><p class="help">「○○が作成」のところに出ます。空にすると「あなた」になります。</p></div>
+      </div>
+      <div class="cpage" id="cpSv" role="tabpanel" aria-labelledby="ctSv" hidden>
+      <h3 class="grp-ttl">設定の保存</h3>
+      <div class="fld">
+        <label for="pName">いまの保存枠の名前</label>
+        <input id="pName" class="in" type="text" maxlength="30" autocomplete="off">
+        <p class="help" id="pState"></p>
+        <p class="help">保存枠には、再生画面とプレイリストの両方の設定が入ります。</p>
+        <div class="row" style="flex-wrap:wrap"><button type="button" class="btn" id="pNew">新しく作る</button><button type="button" class="btn" id="pDup">複製する</button></div>
+        <ul class="presets" id="pList"></ul>
+        <p class="help">保存枠はこのブラウザの中にあります。「開く」で切り替えても、いまの内容は自動で保存されています。</p>
+        <p class="est" id="pEst" role="status"></p>
+      </div>
+      <div class="fld">
+        <span class="lbl">ファイル</span>
+        <div class="row" style="margin-top:0; flex-wrap:wrap">
+          <button type="button" class="btn" id="xOut">ファイルに書き出す</button>
+          <input id="xIn" class="file" type="file" accept="application/json,.json">
+          <label for="xIn" class="btn">ファイルから読み込む</label>
+        </div>
+        <p class="help">画像もふくめたすべての設定を1つのファイルにまとめます。ほかの端末やブラウザで読み込めます。</p>
+        <p class="est" id="xEst" role="status"></p>
+      </div>
+      </div>
+
+      <button type="button" class="ly-fab" id="lyFab" tabindex="-1" aria-label="歌詞に時間を入れる"><span>時間を入れる</span><b><i data-ic="plus"></i></b></button>
+      <div class="foot"><button type="button" class="btn" id="resetBtn">はじめの設定に戻す</button><button type="button" class="btn main" data-close>保存</button></div>
+    </div>
+  </div>
+</dialog>
+
+<!-- 保存(画像・GIF・動画) -->
+<dialog id="shotDlg" aria-labelledby="sTtl">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="sTtl">保存</h2></div>
+    <div class="dlg-body">
+      <div class="fld"><span class="lbl">形式</span><div class="seg" id="sFmt"><button type="button" data-v="png">PNG</button><button type="button" data-v="gif">GIF</button><button type="button" data-v="mp4">MP4</button><button type="button" data-v="frame">テンプレート</button></div><p class="help" id="sFmtHelp"></p></div>
+      <div class="fld" id="sLenFld"><span class="lbl">長さ</span><div class="seg" id="sLen"><button type="button" data-v="3">3秒</button><button type="button" data-v="5">5秒</button><button type="button" data-v="10">10秒</button><button type="button" data-v="song">1曲ぶん</button></div><p class="help" id="sLenHelp"></p></div>
+      <div class="fld" id="sProg" hidden><div class="prog"><span id="sBar"></span></div><p class="help" id="sProgTxt" role="status"></p></div>
+      <div class="foot"><button type="button" class="btn" id="sCancel">閉じる</button><button type="button" class="btn main" id="sGo">保存する</button></div>
+    </div>
+  </div>
+</dialog>
+
+<!-- 確認 -->
+<dialog id="askDlg" aria-labelledby="askMsg">
+  <div class="ask-body">
+    <p id="askMsg"></p>
+    <div class="ask-btns" id="askBtns"></div>
+  </div>
+</dialog>
+
+<!-- ヘルプ -->
+<dialog id="helpDlg" aria-labelledby="hTtl">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="hTtl">使い方</h2><button type="button" class="close" data-close>閉じる</button></div>
+    <div class="hnav" id="hNav" role="tablist" aria-label="使い方の項目"></div>
+    <div class="htrack" id="hTrack">
+      <section class="help-sec" id="helpTerms">
+        <h3>ご利用にあたって</h3>
+        <ul class="help-list">
+          <li><b>責任</b><span>このツールは無料で、そのままの形で提供しています。使ったことで起きた問題や損害について、作者は一切の責任を負いません。</span></li>
+          <li><b>画像・文章</b><span>自分が権利を持つもの、または使う許可を得たものを使ってください(人が写った写真は、その人の許可も必要です)。他人の写真・イラスト・ジャケット画像・歌詞など、権利を持たないものを使うときは、個人使用の範囲にとどめてください。</span></li>
+          <li><b>個人使用</b><span>自分や家族など、ごく身近な人だけで楽しむことです。SNS や動画サイトなどで公開するのは、個人使用にふくまれません。</span></li>
+          <li><b>商用</b><span>このツールと作った画像・動画は、商用には使えません。商用とは、広告、商品・グッズ、有料の販売や配信、仕事として請け負う制作、収益化している動画やアカウントでの使用など、お金や利益につながる使い方です。</span></li>
+          <li><b>動画</b><span>作った画面だけを、そのまま動画として流さないでください。動画の中の端末の画面に映すなど、ごく一部に使うのにとどめてください。</span></li>
+          <li><b>公開</b><span>作った画像や動画を公開するときは、素材の権利と、投稿先のサービスの決まりを守ってください。</span></li>
+          <li><b>誤解</b><span>実在の音楽サービスの本物の画面だと思わせる使い方や、人をだます目的の使い方はしないでください。</span></li>
+          <li><b>データ</b><span>入れた画像・文章・設定は、このブラウザの中だけに保存し、どこにも送りません(AI の学習にも使われません)。消えることがあるので、大事なものは「ファイルに書き出す」で残してください。</span></li>
+          <li><b>変更</b><span>このツールの内容は、予告なく変えたり公開をやめたりすることがあります。</span></li>
+          <li><b>作成</b><span>Anthropic の AI「Claude」を使って作りました。</span></li>
+          <li><b>書体</b><span>9種類すべて、無料のフォント(SIL Open Font License・Google Fonts)です。</span></li>
+          <li><b>素材</b><span>はじめから入っている背景・アイコン・文章は、このツールのために作ったものです。</span></li>
+        </ul>
+        <p class="help-note">書体と、保存に使う部品(MIT ライセンス)は外から読み込みますが、そのとき入れたデータは送りません。</p>
+      </section>
+      <section class="help-sec">
+        <h3>画面の操作</h3>
+        <ul class="help-list">
+          <li><b><span class="hic"><i data-ic="help"></i></span></b><span>この使い方を開く。</span></li>
+          <li><b><span class="hic"><i data-ic="camera"></i></span></b><span>保存する(「保存のしかた」のページ)。</span></li>
+          <li><b><span class="hic"><i data-ic="eye"></i></span></b><span>プレビュー。操作ボタンを消して仕上がりだけを出す。画面を押して右上の <span class="hic"><i data-ic="eye"></i></span> か <kbd>Esc</kbd> で終わる。</span></li>
+          <li><b><span class="hic"><i data-ic="prev"></i></span><span class="hic"><i data-ic="next"></i></span></b><span>1行戻る/進む。</span></li>
+          <li><b><span class="hic"><i data-ic="play"></i></span><span class="hic"><i data-ic="pause"></i></span></b><span>再生/一時停止。</span></li>
+          <li><b><span class="hic"><i data-ic="repeat"></i></span><span class="hic"><i data-ic="shuffle"></i></span></b><span>リピート・シャッフル。押すとオン・オフ。リピートは「最後まで行ったら」と同じ設定、シャッフルはプレイリストの再生ボタンで曲をばらばらに選ぶ。</span></li>
+          <li><b>飾り</b><span><span class="hic"><i data-ic="heartO"></i></span><span class="hic"><i data-ic="plusC"></i></span><span class="hic"><i data-ic="share"></i></span><span class="hic"><i data-ic="more"></i></span>、プレイリストの下の<span class="hic"><i data-ic="home"></i></span><span class="hic"><i data-ic="search"></i></span><span class="hic"><i data-ic="library"></i></span><span class="hic"><i data-ic="plus"></i></span>は見た目だけのボタンです(<span class="hic"><i data-ic="heartO"></i></span> は押すと色が変わるだけ)。</span></li>
+          <li><b><span class="hic"><i data-ic="list"></i></span></b><span>プレイリストを開く(上の帯の文字でも開く)。曲を押すとその曲を流す。<span class="hic"><i data-ic="pencil"></i></span> で画像や文字をその場で直す。<span class="hic"><i data-ic="back"></i></span> か <kbd>Esc</kbd> でもどる。</span></li>
+          <li><b>歌詞の行</b><span>押した行へ移る。</span></li>
+          <li><b>再生バー</b><span>押す・ドラッグで、その位置へ移る。</span></li>
+          <li><b>キー</b><span><kbd>スペース</kbd> 再生/一時停止、<kbd>←</kbd> <kbd>→</kbd> 1行戻る/進む。</span></li>
+        </ul>
+      </section>
+      <section class="help-sec">
+        <h3>保存のしかた <span class="hic"><i data-ic="camera"></i></span></h3>
+        <ul class="help-list">
+          <li><b>PNG</b><span>いまの画面を画像で保存。</span></li>
+          <li><b>GIF</b><span>動く画像。3・5・10 秒か <span class="hbtn">1曲ぶん</span>(最長15秒)。</span></li>
+          <li><b>MP4</b><span>動画。GIF よりきれいで最長60秒。Chrome・Edge・Safari の新しい版で作れます。</span></li>
+          <li><b>テンプレート</b><span>背景・影を抜いた透明な PSD。再生画面とプレイリスト画面を1つにまとめ、それぞれ「黒」「白」のフォルダに分けます(プレイリストは非表示)。</span></li>
+        </ul>
+        <p class="help-note">操作ボタンは写りません。GIF・動画は、できあがるまで画面を開いたままにしてください。</p>
+      </section>
+      <section class="help-sec">
+        <h3>カスタマイズ</h3>
+        <ul class="help-list">
+          <li><b>ページ</b><span>上のボタンで「再生画面」「プレイリスト」「設定の保存」を切り替え。</span></li>
+          <li><b>曲の中身</b><span>曲名・名前・ジャケット画像・上の帯の文字・歌詞。帯の文字は空にすると消えます。</span></li>
+          <li><b>歌詞</b><span>改行ごとに1行ずつ流れます。行の頭に <code>[01:23]</code> と書くと、その時間で切り替わります。</span></li>
+          <li><b>音源</b><span>はじめはなし。<span class="hbtn">音源を選ぶ</span> で入れると、歌詞と一緒に流れます。GIF・動画には音は入りません。</span></li>
+          <li><b>画像</b><span>ジャケットと背景は <span class="hbtn">トリミング</span> で調整。動く画像も使えます(20MB まで)。背景は画面へのドラッグでも変えられます。</span></li>
+          <li><b>再生</b><span>再生時間の決め方、1行の秒数(1〜8秒)、カラオケ風の塗り、最後でくり返すか止めるか。</span></li>
+          <li><b>画面</b><span>中央の表示(歌詞/ジャケット画像/なし)、ジャケットの影、縦横比(パソコンのみ)。</span></li>
+          <li><b>見た目</b><span>グラデーション、書体9種類、文字の色・濃さ・大きさ・揃え、歌詞の位置、配色(ライト/ダーク)、あしらい色。</span></li>
+          <li><b><span class="hbtn">元に戻す</span></b><span>その項目だけをはじめの値に。全部戻すときは、いちばん下の <span class="hbtn">はじめの設定に戻す</span>。</span></li>
+        </ul>
+      </section>
+      <section class="help-sec">
+        <h3>再生時間の表示</h3>
+        <ul class="help-list">
+          <li><b>制作日時</b><span>2026年10月24日 → <code>26:10:24</code></span></li>
+          <li><b>文字数</b><span>1500字 → <code>15:00</code>、120字 → <code>01:20</code></span></li>
+          <li><b>数字を入力</b><span><code>03:45</code> はそのまま、<code>1500</code> は文字数と同じ読み方で <code>15:00</code></span></li>
+        </ul>
+      </section>
+      <section class="help-sec">
+        <h3>保存について</h3>
+        <ul class="help-list">
+          <li><b>保存枠</b><span>変更は、いま開いている保存枠に自動で保存。<span class="hic"><i data-ic="pencil"></i></span> で名前の変更、<span class="hbtn">新しく作る</span> <span class="hbtn">複製する</span> <span class="hbtn main">開く</span> ができます。</span></li>
+          <li><b>保存先</b><span>このブラウザの中だけ(サーバーには送りません)。ブラウザのデータを消すと消えます。</span></li>
+          <li><b>引っ越し</b><span><span class="hbtn">ファイルに書き出す</span> → ほかの端末で <span class="hbtn">ファイルから読み込む</span> で、同じ画面を開けます。</span></li>
+        </ul>
+      </section>
+    </div>
+    <div class="hfoot"><button type="button" class="btn sm" id="hPrev">前へ</button><span id="hPos" aria-live="polite"></span><button type="button" class="btn sm" id="hNext">次へ</button></div>
+  </div>
+</dialog>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const np=$('np'), reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+// ===== アイコン(24x24) =====
+const SM={
+  help:'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 16.2a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Zm1.7-6.1c-.8.5-1 .9-1 1.6v.4h-2.2v-.5c0-1.3.5-2.1 1.5-2.7.8-.5 1.2-.9 1.2-1.6 0-.8-.6-1.3-1.4-1.3-.9 0-1.5.6-1.6 1.5H8c.1-2.1 1.7-3.5 4-3.5 2.2 0 3.7 1.3 3.7 3.1 0 1.2-.6 2.1-2 3Z"/>',
+  eye:'<path d="M12 5c-5 0-8.6 4.1-9.8 6.4a1.3 1.3 0 0 0 0 1.2C3.4 14.9 7 19 12 19s8.6-4.1 9.8-6.4a1.3 1.3 0 0 0 0-1.2C20.6 9.1 17 5 12 5Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm0-2.2a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6Z"/>',
+  camera:'<path fill-rule="evenodd" d="M9 4.5 7.6 6.5H5a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a2 2 0 0 0-2-2h-2.6L15 4.5H9Zm3 4.3a4.4 4.4 0 1 1 0 8.8 4.4 4.4 0 0 1 0-8.8Zm0 2a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8Z"/>',
+  prev:'<path d="M11.2 6.3v11.4a.8.8 0 0 1-1.2.7L2.6 12.7a.8.8 0 0 1 0-1.4L10 5.6a.8.8 0 0 1 1.2.7Zm10 0v11.4a.8.8 0 0 1-1.2.7l-7.4-5.7a.8.8 0 0 1 0-1.4L20 5.6a.8.8 0 0 1 1.2.7Z"/>',
+  next:'<path d="M12.8 6.3v11.4a.8.8 0 0 0 1.2.7l7.4-5.7a.8.8 0 0 0 0-1.4L14 5.6a.8.8 0 0 0-1.2.7Zm-10 0v11.4a.8.8 0 0 0 1.2.7l7.4-5.7a.8.8 0 0 0 0-1.4L4 5.6a.8.8 0 0 0-1.2.7Z"/>',
+  play:'<path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l10.6-6.8a1 1 0 0 0 0-1.7L9.5 4.3A1 1 0 0 0 8 5.2Z"/>',
+  pause:'<rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/>',
+  heart:'<path d="M12 20.6 10.6 19.3C5.4 14.6 2 11.5 2 7.7 2 4.6 4.4 2.2 7.5 2.2c1.7 0 3.4.8 4.5 2.1 1.1-1.3 2.8-2.1 4.5-2.1 3.1 0 5.5 2.4 5.5 5.5 0 3.8-3.4 6.9-8.6 11.6L12 20.6Z"/>',
+  heartO:'<path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 19.3 11.1 18.5C6.3 14.1 3 11.2 3 7.7 3 5.2 5 3.2 7.5 3.2c1.6 0 3.2.8 4.5 2.4 1.3-1.6 2.9-2.4 4.5-2.4 2.5 0 4.5 2 4.5 4.5 0 3.5-3.3 6.4-8.1 10.8l-.9.8Z"/>',
+  repeat:'<path d="M17 4.5 20.5 8 17 11.5V9H7.5A1.5 1.5 0 0 0 6 10.5V12H4v-1.5A3.5 3.5 0 0 1 7.5 7H17V4.5ZM7 19.5 3.5 16 7 12.5V15h9.5a1.5 1.5 0 0 0 1.5-1.5V12h2v1.5a3.5 3.5 0 0 1-3.5 3.5H7v2.5Z"/>',
+  shuffle:'<path d="M16.5 3.5 20.5 7l-4 3.5V8h-1.3a3 3 0 0 0-2.4 1.2L8.6 15a5 5 0 0 1-4 2H3v-2h1.6a3 3 0 0 0 2.4-1.2l4.2-5.8a5 5 0 0 1 4-2h1.3V3.5ZM3 7h1.6a5 5 0 0 1 3.7 1.6l-1.2 1.7A3 3 0 0 0 4.6 9H3V7Zm13.5 6.5 4 3.5-4 3.5V18h-1.3a5 5 0 0 1-3.7-1.6l1.2-1.7a3 3 0 0 0 2.5 1.3h1.3v-2.5Z"/>',
+  pencil:'<path d="M15.6 4.2a2 2 0 0 1 2.8 0l1.4 1.4a2 2 0 0 1 0 2.8L9.4 18.8 4 20l1.2-5.4L15.6 4.2Zm-1.4 3.6-7.3 7.3-.5 2.2 2.2-.5 7.3-7.3-1.7-1.7Z"/>',
+  back:'<path d="M15.4 4.6a1 1 0 0 1 0 1.4L9.4 12l6 6a1 1 0 1 1-1.4 1.4l-6.7-6.7a1 1 0 0 1 0-1.4L14 4.6a1 1 0 0 1 1.4 0Z"/>',
+  list:'<path d="M3 5.5h12v2H3v-2Zm0 5h12v2H3v-2Zm0 5h8v2H3v-2Z"/><path d="M17 9h4v2h-2v6.5a2.5 2.5 0 1 1-2-2.45V9Z"/>',
+  note:'<path d="M9 18.5a3 3 0 1 1-2-2.83V5.5l12-2.5v12.5a3 3 0 1 1-2-2.83V7.1l-8 1.67v9.73Z"/>',
+  person:'<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7.5 8c.6-3.6 3.6-6 7.5-6s6.9 2.4 7.5 6h-15Z"/>',
+  plusC:'<path fill-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19Zm0 2a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15ZM13 8v3h3v2h-3v3h-2v-3H8v-2h3V8h2Z"/>',
+  share:'<path d="M12 2.6 16.4 7 15 8.4l-2-2V15h-2V6.4l-2 2L7.6 7 12 2.6ZM5 10h3v2H6v8h12v-8h-2v-2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1Z"/>',
+  more:'<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>',
+  home:'<path d="M12 3.2 21 10v10.5a.5.5 0 0 1-.5.5H15v-6H9v6H3.5a.5.5 0 0 1-.5-.5V10l9-6.8Z"/>',
+  search:'<path fill-rule="evenodd" d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.25 4.24-1.42 1.42-4.24-4.25A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/>',
+  library:'<rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.8"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="3.75"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="3.75"/><rect x="13" y="13" width="7.5" height="7.5" rx="1.8"/>',
+  plus:'<path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7V4Z"/>',
+  check:'<path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7 9.5 16.2Z"/>',
+  close:'<path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12 5 6.4 6.4 5Z"/>',
+  tune:'<path d="M4 6.5h9.2a2.8 2.8 0 0 1 5.4 0H20a1 1 0 1 1 0 2h-1.4a2.8 2.8 0 0 1-5.4 0H4a1 1 0 1 1 0-2Zm0 9h1.4a2.8 2.8 0 0 1 5.4 0H20a1 1 0 1 1 0 2h-9.2a2.8 2.8 0 0 1-5.4 0H4a1 1 0 1 1 0-2Z"/>'
+};
+const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SM[n]}</svg>`;
+function paintIcons(){document.querySelectorAll('[data-ic]').forEach(i=>{i.innerHTML=icon(i.dataset.ic);i.style.display='contents'})}
+
+// ===== 書体(Google Fonts。どれも SIL Open Font License で商用利用可) =====
+const FONTS={
+  sans:   {label:'ゴシック',  name:'Noto Sans JP',    css:'"Noto Sans JP",sans-serif'},
+  dot:    {label:'ドット',    name:'DotGothic16',     css:'"DotGothic16",ui-monospace,monospace'},
+  mincho: {label:'明朝',      name:'Shippori Mincho', css:'"Shippori Mincho",serif'},
+  zenmaru:{label:'丸ゴシック',name:'Zen Maru Gothic', css:'"Zen Maru Gothic",sans-serif'},
+  heavy:  {label:'極太',      name:'Dela Gothic One', css:'"Dela Gothic One",sans-serif'},
+  pop:    {label:'ポップ',    name:'Hachi Maru Pop',  css:'"Hachi Maru Pop",cursive'},
+  hand:   {label:'手書き',    name:'Yomogi',          css:'"Yomogi",cursive'},
+  klee:   {label:'教科書体',  name:'Klee One',        css:'"Klee One",cursive'},
+  marker: {label:'マーカー',  name:'Yusei Magic',     css:'"Yusei Magic",sans-serif'}
+};
+const OLD_FONT={rounded:'zenmaru',kiwi:'zenmaru',serif:'mincho'}; // 前の版で選べた書体の置きかえ先
+const fontReq={sans:Promise.resolve()}; // ゴシック体は最初に読み込んでいる
+function needFont(k){
+  if(fontReq[k])return fontReq[k];
+  const f=FONTS[k]; if(!f)return Promise.resolve();
+  const l=document.createElement('link'); l.rel='stylesheet'; l.crossOrigin='anonymous'; // 画像の保存で書体を埋めこむときに中身を読めるようにする
+  l.href='https://fonts.googleapis.com/css2?family='+f.name.replace(/ /g,'+')+'&display=swap';
+  return fontReq[k]=new Promise(ok=>{l.onload=l.onerror=ok; document.head.appendChild(l)});
+}
+
+// ===== 設定(このブラウザに保存) =====
+const KEY='np-maker-v1', OLD_BGKEY='np-maker-bg-v1';
+const DEF={title:'Song Title',name:'Artist or user name',band:'Playlist Name',lyrics:'ここに歌詞を入れてください\nいまいちばん伝えたいこと\n夜のあいだに書いたメモ\nくり返し聴きたい一行\nあしたも続いていく話\nおしまいの一言',
+  timeMode:'date',date:'',custom:'',speed:3.2,flow:'line',end:'loop',ratio:'auto',
+  shotFmt:'png',shotLen:'5',               // 保存の形式と長さ(カメラボタン)
+  layout:'art',artShadow:true,ax:.5,ay:.5,az:1, // 中央の表示・ジャケットの影・ジャケットのトリミング
+  asBlur:26,asOp:45,asSize:0,              // ジャケットの影のぼかし(px)・濃さ(%)・範囲(px。広げる/せばめる)
+  ui:'round',font:'sans',align:'left',size:'m',tSize:100,nSize:100,
+  cx:.5,cy:.5,cz:1,                       // トリミング(横・縦の位置 0〜1、拡大 1〜4)
+  theme:'auto',                           // 配色(端末に合わせる/ライト/ダーク)
+  shC:'',shade:100,shRange:70,            // グラデーションの色(空なら配色に合わせる)・濃さ(%)・下からかかる範囲(%)
+  txt:'',dimA:32,blur:7,                  // 文字の色(空なら配色に合わせる)・ほかの行の濃さ(%)・ぼかし(0.1px 単位)
+  txtD:'',shCD:'',                        // 文字の色・グラデーションの色は、txt・shC がライト用、txtD・shCD がダーク用
+  txtAuto:true,shAuto:true,               // 色味の自動調整: 片方の配色で選んだ色から、もう片方の配色の色を作る
+  lyPos:30,lyRange:100,                   // いまの行の位置(歌詞の欄の上から%)・見える範囲(%)
+  plDesc:'お気に入りの曲をあつめたプレイリスト',plBy:'',plTracks:'Song Title / Artist or user name\n夜明けのメモ / Artist or user name\n帰り道のうた / Artist or user name\nひとりごと / Artist or user name\nまた明日 / Artist or user name', // プレイリストの説明・作った人・曲のリスト(1行に「曲名 / 名前」)
+  liked:false,shuffle:false,              // ハート・シャッフルのオン・オフ(見た目だけ)
+  accent:'#e2aa4c'};
+const SIZES={s:.85,m:1,l:1.2};
+// いまダークで表示しているか(配色の設定 → claude.ai の配色 → 端末の配色の順に見る)
+const isDark=(th=S.theme)=>th==='dark'||th!=='light'&&(['light','dark'].includes(document.documentElement.dataset.theme)?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches);
+// 文字の色・グラデーションの色の設定名を、いまの配色(ライト用/ダーク用)に合わせる
+const ck=k=>(k==='txt'||k==='shC')&&isDark()?k+'D':k;
+const RATIOS={'9:16':9/16,'3:4':3/4,'4:5':4/5,'1:1':1};
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+// 保存してあった設定やファイルから読んだ設定を、使える値にそろえる
+function normalize(v){
+  const o={...DEF,...(v&&typeof v==='object'?v:{})};
+  Object.keys(DEF).forEach(k=>{if(typeof o[k]!==typeof DEF[k])o[k]=DEF[k]});
+  if(OLD_FONT[o.font])o.font=OLD_FONT[o.font];
+  if(!FONTS[o.font])o.font='sans';
+  if(!SIZES[o.size])o.size='m';
+  o.ui='round'; // ピクセル調はなくしたので、前の版の設定も角丸で出す
+  if(!['line','kara'].includes(o.flow))o.flow='line';
+  if(!['loop','stop'].includes(o.end))o.end='loop';
+  if(!['left','center','right'].includes(o.align))o.align='left';
+  if(!['date','chars','custom'].includes(o.timeMode))o.timeMode='date';
+  if(o.ratio!=='auto'&&!RATIOS[o.ratio])o.ratio='auto';
+  if(!['lyrics','art','none'].includes(o.layout))o.layout='lyrics';
+  if(!['png','frame','gif','mp4'].includes(o.shotFmt))o.shotFmt='png';
+  if(!['3','5','10','song'].includes(o.shotLen))o.shotLen='5';
+  ['speed','asBlur','asOp','asSize','ax','ay','az','cx','cy','cz','shade','shRange','dimA','blur','lyPos','lyRange','tSize','nSize'].forEach(k=>{if(!isFinite(o[k]))o[k]=DEF[k]});
+  if(o.txt.toLowerCase()==='#f6ecd8')o.txt=''; if(o.shC.toLowerCase()==='#080a09')o.shC=''; // 前の版のはじめの色は「配色に合わせる」として扱う
+  ['shC','txt','shCD','txtD'].forEach(k=>{if(o[k]!==''&&!/^#[0-9a-f]{6}$/i.test(o[k]))o[k]=''});
+  // 前の版はライトとダークで同じ色だったので、選んであった色は、いま表示している配色の色として引きつぐ
+  if(v&&typeof v==='object'&&!('txtD' in v)&&isDark(o.theme)){o.txtD=o.txt; o.shCD=o.shC; o.txt=o.shC=''}
+  if(!/^#[0-9a-f]{6}$/i.test(o.accent))o.accent=DEF.accent;
+  if(!['auto','light','dark'].includes(o.theme))o.theme='auto';
+  if(o.plDesc==='お気に入りの曲をあつめたプレイリスト。')o.plDesc=DEF.plDesc; // 前の版のはじめの説明(文末の「。」あり)は、新しいはじめの説明にする
+  if(!o.date)o.date=today();
+  return o;
+}
+let S=normalize(null);
+try{S=normalize(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(_){}
+let saveT=0; function save(){clearTimeout(saveT); saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}},250); scheduleSlot()}
+
+// 画像と保存枠は IndexedDB に入れる(localStorage より大きく、画質を落とさずに済む)
+const store={
+  db:null,
+  open(){return this.db||(this.db=new Promise((ok,ng)=>{const r=indexedDB.open('np-maker',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>ok(r.result); r.onerror=()=>ng(r.error)}))},
+  async run(mode,fn){const d=await this.open(); return new Promise((ok,ng)=>{const tx=d.transaction('kv',mode), q=fn(tx.objectStore('kv')); tx.oncomplete=()=>ok(q.result); tx.onerror=tx.onabort=()=>ng(tx.error)})},
+  get(k){return this.run('readonly',s=>s.get(k))},
+  set(k,v){return this.run('readwrite',s=>s.put(v,k))},
+  del(k){return this.run('readwrite',s=>s.delete(k))}
+};
+
+// ===== 歌詞と時間の流れ =====
+// 再生位置 pos(ミリ秒)から、いまの行を決める。starts[k] は k 行目が始まる時刻、total は1曲ぶんの長さ
+let L=[], starts=[], total=0, timed=false, idx=0, playing=true, t0=performance.now(), pausedAt=0;
+const stepMs=()=>Math.max(1,+S.speed||3.2)*1000;
+const TIME_TAG=/\[(\d{1,3}):(\d{1,2}(?:[.:]\d{1,3})?)\]/;
+const charCount=()=>String(S.lyrics||'').replace(new RegExp(TIME_TAG.source,'g'),'').replace(/[\r\n]/g,'').length;
+function parseLyrics(){
+  const out=[];
+  String(S.lyrics||'').split(/\r?\n/).forEach(raw=>{
+    let s=raw.trim(), m; const times=[];
+    while((m=s.match(new RegExp('^'+TIME_TAG.source)))){times.push((+m[1]*60+parseFloat(m[2].replace(':','.')))*1000); s=s.slice(m[0].length).trim()}
+    if(!times.length&&/^\[[a-z#]+:[^\]]*\]$/i.test(s))return; // [ti:曲名] のような LRC の情報行は飛ばす
+    if(!s){if(times.length)s='♪'; else return}               // 時間だけの行は間奏として ♪ を出す
+    if(times.length)times.forEach(t=>out.push({text:s,t})); else out.push({text:s,t:null});
+  });
+  timed=out.some(l=>l.t!==null);
+  if(timed){
+    // 時間のない行は、ひとつ前の行の「再生スピード」秒あとに置いてから、時刻順に並べる
+    out.forEach((l,k)=>{if(l.t===null)l.t=k?out[k-1].t+stepMs():0});
+    out.sort((a,b)=>a.t-b.t);
+  }
+  L=out; timeline();
+}
+function timeline(){
+  if(timed){starts=L.map(l=>l.t); total=(L.length?starts[L.length-1]:0)+stepMs()}
+  else{const s=stepMs(); starts=L.map((_,k)=>k*s); total=L.length*s}
+  if(audDur)total=Math.max(total,audDur); // 音源があるときは、音源の終わりまで流す
+}
+const posNow=()=>playing?performance.now()-t0:pausedAt;
+function setPos(ms){if(playing)t0=performance.now()-ms; else pausedAt=ms}
+function lineAt(pos){let k=0; for(let i=1;i<starts.length&&starts[i]<=pos;i++)k=i; return k}
+
+// ===== 再生時間 =====
+// 「数字だけ」は文字数と同じ読み方(下2けたが秒、それより上が分)。コロンがあれば時・分・秒として扱う
+const pad2=v=>String(v).padStart(2,'0');
+const fmt100=n=>{n=Math.max(0,Math.round(n)); return pad2(Math.floor(n/100))+':'+pad2(n%100)};
+const fmt60=(sec,segs)=>{sec=Math.max(0,Math.round(sec)); const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
+  return segs>=3?`${pad2(h)}:${pad2(m)}:${pad2(s)}`:`${pad2(Math.floor(sec/60))}:${pad2(s)}`};
+function timeSpec(){
+  if(S.timeMode==='chars'){const n=charCount(); return {total:n, f:fmt100, label:fmt100(n)}}
+  if(S.timeMode==='date'){const m=String(S.date||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m)return {total:0,f:v=>fmt60(v,3),label:'00:00:00'};
+    const yy=+m[1]%100, mm=+m[2], dd=+m[3]; return {total:yy*3600+mm*60+dd, f:v=>fmt60(v,3), label:`${pad2(yy)}:${m[2]}:${m[3]}`}}
+  const raw=String(S.custom||'').trim();
+  if(/^\d+(:\d+){1,2}$/.test(raw)){const seg=raw.split(':').map(Number); return {total:seg.reduce((a,v)=>a*60+v,0), f:v=>fmt60(v,seg.length), label:raw.split(':').map(v=>v.padStart(2,'0')).join(':')}}
+  const n=+raw.replace(/\D/g,'')||0; return {total:n, f:fmt100, label:fmt100(n)};
+}
+
+// ===== 描画 =====
+let bgURL='', bgBlob=null, artURL='', artBlob=null, paintedUi='';
+let audURL='', audBlob=null, audOK=true, audDur=0, audHint=false; // 音源(audOK: 音を出してよいか)
+function applyText(){$('title').textContent=S.title; $('name').textContent=S.name; $('band').textContent=S.band; if(np.classList.contains('pl-open')&&!plTyping)renderPl()}
+function applyStyle(){
+  const cl=document.body.classList; cl.add('ui-round'); // claude.ai の中では body の class が付かないので、ここで付ける
+  cl.toggle('flow-kara',S.flow==='kara'); cl.toggle('fixed',S.ratio!=='auto');
+  ['lyrics','art','none'].forEach(v=>cl.toggle('lay-'+v,S.layout===v)); $('bigWrap').classList.toggle('shadow',S.artShadow);
+  {const w=$('bigWrap').style; w.setProperty('--asb',S.asBlur+'px'); w.setProperty('--aso',(S.asOp/100).toFixed(2)); w.setProperty('--ass',S.asSize+'px')}
+  document.querySelectorAll('[data-s^="as"]').forEach(i=>i.disabled=!S.artShadow);
+  document.documentElement.style.setProperty('--font',FONTS[S.font].css);
+  needFont(S.font).then(()=>show(false));
+  const st=np.style;
+  np.dataset.align=S.align; st.setProperty('--align',S.align); st.setProperty('--jalign',S.align==='left'?'start':S.align==='right'?'end':'center');
+  st.setProperty('--lys',SIZES[S.size]); st.setProperty('--blur',S.blur/10+'px');
+  st.setProperty('--ts',S.tSize/100); st.setProperty('--ns',S.nSize/100); st.setProperty('--ar',RATIOS[S.ratio]||1);
+  // 配色: 端末に合わせるか、ライト/ダークに固定するか
+  cl.toggle('th-light',S.theme==='light'); cl.toggle('th-dark',S.theme==='dark');
+  // 選んだ色だけ body に置く(選んでいない色は配色の色のまま)。上にのる文字色は明るさで黒か白を選ぶ
+  const B=document.body.style, ac=hexRgb(S.accent);
+  const txt=effColor('txt').c, shC=effColor('shC').c;
+  if(txt){const t=hexRgb(txt); B.setProperty('--hi-rgb',t.join(',')); B.setProperty('--hi-ink',luma(t)>.5?'#1a1612':'#fff')}
+  else{B.removeProperty('--hi-rgb'); B.removeProperty('--hi-ink')}
+  if(shC)B.setProperty('--sh-rgb',hexRgb(shC).join(',')); else B.removeProperty('--sh-rgb');
+  B.setProperty('--dimA',S.dimA/100);
+  B.setProperty('--accent',S.accent); B.setProperty('--accent-ink',luma(ac)>.5?'#1a1612':'#fff');
+  // グラデーション: 上にうすい影、範囲の始まりから下へ濃くなる(はじめの値で 30%→48%→62%→100%)
+  const k=S.shade/100, sa=v=>`rgba(var(--sh-rgb),${Math.min(1,v*k).toFixed(3)})`, s0=100-S.shRange;
+  $('shade').style.background=`linear-gradient(to bottom,${sa(.35)} 0,${sa(.08)} ${Math.min(15,s0)}%,${sa(.1)} ${s0}%,${sa(.5)} ${(s0+S.shRange*.26).toFixed(1)}%,${sa(.76)} ${(s0+S.shRange*.46).toFixed(1)}%,${sa(.84)} 100%)`;
+  // 歌詞の欄のマスク: いまの行のまわりだけくっきり見せる(はじめの値で 0→12%→72%→100%)
+  const lp=S.lyPos, lr=S.lyRange/100, m0=Math.max(0,lp-18*lr), m1=Math.min(100,lp+42*lr);
+  $('lyBox').style.setProperty('--mask',`linear-gradient(to bottom,transparent ${Math.max(0,m0-14*lr).toFixed(1)}%,#000 ${m0.toFixed(1)}%,#000 ${m1.toFixed(1)}%,transparent ${Math.min(100,m1+28*lr).toFixed(1)}%)`);
+  sizeBigArt(); layoutArt();
+  if(paintedUi!==S.ui){paintedUi=S.ui; paintIcons(); setPlayIcon()}
+  paintToggles();
+}
+const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const luma=([r,g,b])=>(r*.299+g*.587+b*.114)/255;
+// ===== 色味の自動調整 =====
+// 選んだ色の色味(色相・あざやかさ)はそのままに、明るさだけを配色に合う範囲へ移す
+const AUTO={txt:'txtAuto',shC:'shAuto'};
+const LRANGE={txt:{dark:[.72,.95],light:[.1,.34]}, shC:{dark:[.03,.2],light:[.84,.97]}}; // 文字は背景と逆の明るさ、グラデーションは背景に近い明るさ
+function adapt(hex,k,dark){
+  const [r,g,b]=hexRgb(hex).map(v=>v/255), mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2, d=mx-mn;
+  let h=0, s=0;
+  if(d){s=d/(1-Math.abs(2*l-1)); h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4; h*=60; if(h<0)h+=360}
+  const [lo,hi]=LRANGE[k][dark?'dark':'light'], L=clamp(1-l,lo,hi), C=(1-Math.abs(2*L-1))*s, X=C*(1-Math.abs((h/60)%2-1)), m=L-C/2;
+  const [a,c,e]=h<60?[C,X,0]:h<120?[X,C,0]:h<180?[0,C,X]:h<240?[0,X,C]:h<300?[X,0,C]:[C,0,X];
+  return '#'+[a,c,e].map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('');
+}
+// いまの配色で使う色。自分の配色の色がなく、自動調整がオンなら、もう一方の配色の色から作る
+function effColor(k){
+  const own=S[ck(k)]; if(own||!S[AUTO[k]])return {c:own,auto:false};
+  const dark=isDark(), other=S[dark?k:k+'D'];
+  return other?{c:adapt(other,k,dark),auto:true}:{c:'',auto:false};
+}
+
+// 背景画像のトリミング。位置は「はみ出した分のうち何割ずらすか」で持つので、画面の形が変わっても構図が保たれる
+function geomOf(box,z){
+  const im=box.querySelector('img'); if(!im||!im.naturalWidth||!im.getAttribute('src'))return null;
+  const W=box.clientWidth, H=box.clientHeight, sc=Math.max(W/im.naturalWidth,H/im.naturalHeight)*z;
+  return {im,W,H,w:im.naturalWidth*sc,h:im.naturalHeight*sc};
+}
+function placeImg(box,x,y,z){
+  const g=geomOf(box,z); if(!g)return;
+  Object.assign(g.im.style,{width:g.w+'px',height:g.h+'px',left:(g.W-g.w)*x+'px',top:(g.H-g.h)*y+'px'});
+}
+const layoutBg=()=>placeImg($('bg'),S.cx,S.cy,S.cz);
+const layoutArt=()=>{placeImg($('artBox'),S.ax,S.ay,S.az); placeImg($('bigArt'),S.ax,S.ay,S.az)};
+// 中央のジャケット画像: あいている場所に収まる正方形の 88% の大きさにする
+function sizeBigArt(){
+  const c=$('centerArt'); if(S.layout!=='art')return;
+  const cs=getComputedStyle(c), w=c.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight), h=c.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  $('bigArt').style.setProperty('--bas',Math.max(0,Math.floor(Math.min(w,h)*.88))+'px');
+}
+// 背景は変わったときだけ描きなおす(文字を打つたびに画像を読み直さない)
+function renderBg(){
+  ['bg','ambient'].forEach(id=>{
+    const box=$(id); box.textContent='';
+    if(!bgURL){box.innerHTML='<div class="np-def"></div>';return}
+    const im=new Image(); im.alt=''; im.decoding='async'; im.draggable=false; im.onload=()=>{if(id==='bg')layoutBg(); im.classList.add('ok')}; im.src=bgURL; box.append(im);
+  });
+}
+function useBlob(b){if(bgURL.startsWith('blob:'))URL.revokeObjectURL(bgURL); bgBlob=b||null; bgURL=b?URL.createObjectURL(b):''; renderBg(); imgForm(); scheduleSlot()}
+function useArt(b){
+  if(artURL)URL.revokeObjectURL(artURL); artBlob=b||null; artURL=b?URL.createObjectURL(b):'';
+  $('artBox').hidden=!b; $('bigImg').hidden=!b; $('artPh').hidden=!!b; // 画像がないときは中央に仮の絵を出す
+  ['art','bigImg'].forEach(id=>{const im=$(id); if(b){im.onload=layoutArt; im.src=artURL}else{im.onload=null; im.removeAttribute('src')}});
+  imgForm(); scheduleSlot(); if(np.classList.contains('pl-open'))renderPl();
+}
+function drawLyrics(){
+  parseLyrics();
+  const ol=$('lyList'); ol.textContent='';
+  if(!L.length)ol.innerHTML='<li><span class="ly on"><span>歌詞はまだありません</span></span></li>';
+  L.forEach((l,k)=>{const li=document.createElement('li'), b=document.createElement('button'), s=document.createElement('span');
+    b.type='button'; b.className='ly'; b.dataset.k=k; s.textContent=l.text; b.append(s); li.append(b); ol.append(li)});
+  if(idx>=L.length)idx=0; show(false);
+}
+let curSpan=null;
+function show(anim=true){
+  const box=$('lyBox'), ol=$('lyList'), items=[...ol.querySelectorAll('.ly[data-k]')];
+  items.forEach((l,k)=>{l.classList.toggle('on',k===idx); l.classList.toggle('past',k<idx); l.style.setProperty('--d',Math.min(Math.abs(k-idx),4))});
+  const pad=Math.round(box.clientHeight*S.lyPos/100); ol.style.paddingTop=pad+'px';
+  ol.style.transition=anim&&!reduce.matches?'':'none';
+  const cur=items[idx]||ol.querySelector('.ly'); curSpan=items[idx]?items[idx].firstElementChild:null;
+  if(cur)ol.style.transform=`translateY(${-(cur.parentElement.offsetTop-pad)}px)`;
+}
+function setPlayIcon(){$('play').innerHTML=icon(playing?'pause':'play'); $('play').setAttribute('aria-label',playing?'一時停止':'再生')}
+function go(k){const n=L.length; if(!n)return; k=((k%n)+n)%n; setPos(starts[k]); idx=k; show(true)}
+function togglePlay(){
+  if(playing)pausedAt=performance.now()-t0;
+  else{if(pausedAt>=total)pausedAt=0; t0=performance.now()-pausedAt} // 最後で止まっていたら最初から
+  playing=!playing; setPlayIcon();
+}
+
+// 再生(行の切り替えとバー)。表示が変わるときだけ文字を書きかえる
+const shown={};
+const put=(id,v)=>{if(shown[id]!==v){shown[id]=v; $(id).textContent=v}};
+function tick(){
+  const n=L.length;
+  let pos=posNow(), frac=0;
+  if(n&&pos>=total){
+    if(S.end==='stop'){pos=total; if(playing){playing=false; pausedAt=total; setPlayIcon()}}
+    else{pos%=total; setPos(pos)}
+  }
+  if(n){
+    const k=lineAt(pos); if(k!==idx){idx=k; show(true)}
+    const end=k+1<n?starts[k+1]:total; frac=clamp((pos-starts[k])/Math.max(1,end-starts[k]),0,1);
+  }
+  syncAudio(pos);
+  if(curSpan&&S.flow==='kara')curSpan.style.setProperty('--p',frac.toFixed(4));
+  const p=n&&total?clamp(pos/total,0,1):0, sp=timeSpec(), w=(p*100).toFixed(3)+'%';
+  $('fill').style.width=w; $('knob').style.left=w;
+  put('tCur',sp.f(sp.total*p)); put('tAll',sp.label);
+  const pv=String(Math.round(p*100)); if(shown.pv!==pv){shown.pv=pv; bar.setAttribute('aria-valuenow',pv); bar.setAttribute('aria-valuetext',`${sp.f(sp.total*p)} / ${sp.label}`)}
+}
+function loop(){tick(); requestAnimationFrame(loop)}
+
+// ===== 操作 =====
+$('prev').onclick=()=>go(idx-1);
+$('next').onclick=()=>go(idx+1);
+// ハート・リピート・シャッフル: 押すとオン・オフ。リピートは「最後まで行ったら」(くり返す/止める)と同じ設定
+function paintToggles(){
+  $('like').innerHTML=icon(S.liked?'heart':'heartO'); $('like').setAttribute('aria-pressed',S.liked);
+  $('rep').setAttribute('aria-pressed',S.end==='loop'); $('shuf').setAttribute('aria-pressed',S.shuffle); $('plShuf').setAttribute('aria-pressed',S.shuffle);
+}
+$('like').onclick=()=>upd('liked',!S.liked);
+$('rep').onclick=()=>{upd('end',S.end==='loop'?'stop':'loop'); segSet('fEnd',S.end)};
+$('shuf').onclick=()=>upd('shuffle',!S.shuffle);
+$('play').onclick=togglePlay;
+$('lyList').addEventListener('click',e=>{const b=e.target.closest('.ly[data-k]'); if(b)go(+b.dataset.k)});
+const relayout=()=>{show(false); layoutBg(); sizeBigArt(); layoutArt()};
+if(window.ResizeObserver){const ro=new ResizeObserver(relayout); ro.observe($('lyBox')); ro.observe($('centerArt')); ro.observe(np)}
+else addEventListener('resize',relayout);
+if(document.fonts)document.fonts.addEventListener('loadingdone',()=>show(false)); // 書体が届くと行の高さが変わるので位置を合わせ直す
+document.addEventListener('visibilitychange',()=>{if(!playing)return; if(document.hidden)pausedAt=performance.now()-t0; else t0=performance.now()-pausedAt; if(!document.hidden&&np.classList.contains('preview'))keepAwake(true)});
+
+// 再生バー: 押した位置・ドラッグした位置へ移る
+const bar=$('bar');
+function seekAt(x){
+  if(!L.length)return;
+  const r=bar.querySelector('.track').getBoundingClientRect();
+  setPos(clamp((x-r.left)/r.width,0,.9999)*total);
+}
+bar.addEventListener('pointerdown',e=>{if(e.button||np.classList.contains('crop'))return; try{bar.setPointerCapture(e.pointerId)}catch(_){} bar.classList.add('seeking'); seekAt(e.clientX)});
+bar.addEventListener('pointermove',e=>{if(bar.classList.contains('seeking'))seekAt(e.clientX)});
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>bar.addEventListener(t,()=>bar.classList.remove('seeking')));
+
+// プレビュー
+let peekT=0, wake=null;
+async function keepAwake(on){ // プレビュー中は画面が消えないようにする(録画用)
+  try{if(on&&!wake&&navigator.wakeLock){wake=await navigator.wakeLock.request('screen'); wake.addEventListener('release',()=>{wake=null})}
+    else if(!on&&wake){await wake.release(); wake=null}}catch(_){}
+}
+function setPreview(on){np.classList.toggle('preview',on); const b=$('pvBtn'); b.setAttribute('aria-pressed',String(on)); b.setAttribute('aria-label',on?'プレビューを終わる':'プレビュー');
+  clearTimeout(peekT); np.classList.remove('peek'); if(on)peek(); keepAwake(on)}
+function peek(){np.classList.add('peek'); clearTimeout(peekT); peekT=setTimeout(()=>np.classList.remove('peek'),2600)}
+// プレビュー中、見えていない終了ボタンを押したときは、まずボタンを出すだけにする(うっかり終わらないように)
+$('pvBtn').onclick=()=>{if(!np.classList.contains('preview'))setPreview(true); else if(np.classList.contains('peek'))setPreview(false); else peek()};
+np.addEventListener('pointerdown',e=>{if(np.classList.contains('preview')&&!e.target.closest('#pvBtn'))peek()});
+np.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&np.classList.contains('preview'))peek()});
+
+// 確認: ページの中のダイアログで選んでもらう。opts は [{v,label,cls}]。外を押す・Esc は null
+function choose(msg,opts,row1=false){ // row1: ボタンを折り返さず横1列に並べる
+  const d=$('askDlg'), box=$('askBtns'); $('askMsg').textContent=msg; box.textContent=''; box.classList.toggle('row1',row1);
+  return new Promise(ok=>{
+    const done=v=>{d.onclose=null; if(d.open)d.close(); ok(v)};
+    opts.forEach(o=>{const b=document.createElement('button'); b.type='button'; b.className='btn'+(o.cls?' '+o.cls:''); b.textContent=o.label; b.onclick=()=>done(o.v); box.append(b)});
+    d.onclose=()=>done(null); d.showModal(); box.firstElementChild.focus();
+  });
+}
+// はい/いいえの確認。OK なら true
+const ask=async(msg,yes='OK',danger=false)=>(await choose(msg,[{v:false,label:'やめる'},{v:true,label:yes,cls:danger?'danger':'main'}]))===true;
+// ファイルを渡す: claude.ai の中では保存の確認を出し、ふつうのブラウザではそのままダウンロードする
+let dlCap;
+async function saveFile(name,blob){
+  if(window.claude&&typeof window.claude.use==='function'){
+    if(dlCap===undefined)dlCap=await window.claude.use('downloads');
+    if(!dlCap)throw {code:'unavailable'};
+    await dlCap.save({filename:name,data:blob}); return;
+  }
+  const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url; a.download=name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+const saveMsg=e=>e&&e.code==='declined'?'保存をやめました。':e&&e.code==='host_unavailable'?'このアプリでは保存できません。ブラウザかパソコンで開いてお試しください。':'保存できませんでした。';
+
+// お知らせ
+let toastT=0;
+function toast(msg,ms=2400){const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastT); if(ms)toastT=setTimeout(()=>t.classList.remove('on'),ms)}
+
+// ===== 保存(画像・GIF・動画) =====
+// 部品は使うときだけ読み込む。画面を画像にするのは html-to-image、GIF は gifenc、動画はブラウザの WebCodecs と mp4-muxer(どれも MIT)
+const scriptReq={};
+function loadScript(src,get){
+  return scriptReq[src]||(scriptReq[src]=new Promise((ok,ng)=>{
+    const s=document.createElement('script'); s.src=src; s.crossOrigin='anonymous';
+    s.onload=()=>{const v=get(); if(v)ok(v); else{delete scriptReq[src]; ng(new Error('x'))}};
+    s.onerror=()=>{delete scriptReq[src]; ng(new Error('x'))};
+    document.head.append(s);
+  }));
+}
+const loadH2I=()=>loadScript('https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js',()=>window.htmlToImage);
+const loadPsd=()=>loadScript('https://cdn.jsdelivr.net/npm/ag-psd@34.2.0/dist/bundle.js',()=>window.agPsd&&window.agPsd.writePsd?window.agPsd:null);
+const loadMuxer=()=>loadScript('https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js',()=>window.Mp4Muxer);
+// gifenc は CommonJS 形式なので、読み込むあいだだけ window.exports を用意して受け取る
+let gifenc=null;
+async function loadGifenc(){
+  if(gifenc)return gifenc;
+  const had='exports' in window, prev=window.exports; window.exports={};
+  const back=()=>{const m=window.exports; if(had)window.exports=prev; else delete window.exports; return m};
+  try{return await loadScript('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.js',()=>{const m=back(); return m&&m.GIFEncoder?(gifenc=m):null})}
+  finally{if(!had&&'exports' in window)delete window.exports}
+}
+const fileName=(ext)=>'nowplaying-'+(String(S.title).replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40)||'image')+'.'+ext;
+const isSafari=/^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+
+// 写す準備: 背景とジャケットを data URL にして(claude.ai の中でも写るように)、操作ボタンを隠す。戻すための関数も返す
+async function prepareCapture(classes){
+  const lib=await loadH2I();
+  if(document.fonts)await document.fonts.ready;
+  const bgImg=$('bg').querySelector('img'), swaps=[];
+  if(bgImg&&bgBlob)swaps.push([bgImg,await blobToData(bgBlob)]);
+  const artD=artBlob?await blobToData(artBlob):'', plcD=plcBlob?await blobToData(plcBlob):'';
+  np.querySelectorAll('img').forEach(el=>{const s=el.getAttribute('src'); if(s&&artURL&&s===artURL)swaps.push([el,artD]); else if(s&&plcURL&&s===plcURL)swaps.push([el,plcD])}); // ジャケット画像・プレイリストの画像を使っているところを、すべて写せる形にする
+  const olds=swaps.map(([el,src])=>{const o=el.src; el.src=src; return o});
+  await Promise.all(swaps.map(([el])=>el.decode().catch(()=>{})));
+  const cls=classes.split(' ');
+  np.classList.add(...cls); await new Promise(r=>setTimeout(r,80)); // 見た目が切り替わるのを待つ(タブが裏にあっても止まらないようタイマーで)
+  const restore=()=>{np.classList.remove(...cls); swaps.forEach(([el],i)=>{el.src=olds[i]})};
+  const filter=n=>!(n.classList&&(n.classList.contains('pv-hint')||n.classList.contains('crop-bar')))&&!(n.tagName==='IMG'&&(n.hidden||!n.getAttribute('src'))); // 隠れている画像や中身のない画像は写さない(読み込みに失敗して止まるため)
+  return {lib,restore,filter};
+}
+async function makePng(frame,part){ // frame: 背景を抜いたテンプレート用に写す。part: そのまとまりだけを写す(PSD 用)
+  const {lib,restore,filter}=await prepareCapture(frame?'shot frame'+(part?' only only-'+part:''):'shot'), opt={pixelRatio:frame?Math.min(5,4800/np.getBoundingClientRect().height):Math.max(2,devicePixelRatio||1),filter}; // テンプレートは高い解像度で写して、ふちのギザギザを目立たなくする(縦 4800px まで)
+  let b;
+  try{
+    // うまく作れなかったときは、少し待って1回だけ作り直す(開いた直後など、書体や画像がまだ届いていないことがあるため)
+    for(let k=0;k<2&&!b;k++){
+      try{b=await lib.toBlob(np,opt); if(isSafari)b=await lib.toBlob(np,opt)}catch(e){if(k)throw e} // Safari は1回目に画像や書体が抜けることがあるので、もう一度作る
+      if(!b&&!k)await new Promise(r=>setTimeout(r,400));
+    }
+    if(!b)throw new Error('x');
+  }finally{restore()}
+  return b;
+}
+async function blobPixels(blob){
+  const im=new Image(), u=URL.createObjectURL(blob); im.src=u; await im.decode(); URL.revokeObjectURL(u);
+  const cv=document.createElement('canvas'); cv.width=im.naturalWidth; cv.height=im.naturalHeight;
+  const ctx=cv.getContext('2d',{willReadFrequently:true}); ctx.drawImage(im,0,0);
+  return ctx.getImageData(0,0,cv.width,cv.height);
+}
+const lum=(d,i)=>d[i]*.299+d[i+1]*.587+d[i+2]*.114;
+const toCanvas=img=>{const cv=document.createElement('canvas'); cv.width=img.width; cv.height=img.height; cv.getContext('2d').putImageData(img,0,0); return cv};
+// テンプレート PSD: まとまりごとに写して、フォルダとレイヤーに分ける(どれもアンチエイリアスあり)
+//  黒 … 再生(再生ボタンの ▶)/ 停止(‖。非表示)/ グレー(再生バーの進んだ部分。元の濃さのまま)
+//  白 … テキスト(曲名・名前・上の帯・再生時間・歌詞)/ ジャケット(白い四角)/ UI(ボタン・再生バー・つまみ。再生ボタンは白ベタ)
+// 色は、白のフォルダは白、黒のフォルダは黒にそろえ、透明さ(ふちのなめらかさ)は写したとおりに残す
+function tint(img,mode){
+  const d=img.data;
+  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue; const v=mode==='white'?255:mode==='black'?0:Math.round(lum(d,i)); d[i]=d[i+1]=d[i+2]=v}
+  return img;
+}
+// 1つの画面(再生画面かプレイリスト画面)のレイヤーを写して、「白」「黒」のフォルダにする
+async function screenLayers(isPl){
+  np.classList.toggle('pl-open',isPl); if(isPl){renderPl(); $('pl').scrollTop=0}
+  await new Promise(r=>setTimeout(r,80));
+  const grab=async part=>blobPixels(await makePng(true,part)), C=toCanvas;
+  // 再生ボタン(再生画面の大きいボタンと、プレイリストの再生ボタン)のアイコンを、▶ と ‖ に切りかえて1枚ずつ写す
+  const btns=[$('play'),$('plPlay')], keep=btns.map(b=>b.innerHTML), setIc=n=>btns.forEach(b=>{b.innerHTML=icon(n)}); let play,pause;
+  try{setIc('play'); play=tint(await grab('icon'),'black'); setIc('pause'); pause=tint(await grab('icon'),'black')}
+  finally{btns.forEach((b,i)=>{b.innerHTML=keep[i]})}
+  // プレイリスト画面: 再生バーがないのでグレーは作らず、作った人のアイコンの人のマーク(黒)を入れる
+  let gray=null, av=null;
+  if(isPl)av=tint(await grab('avatar'),'black');
+  else{
+    gray=tint(await grab('gray'),'gray'); const knob=await grab('knob');
+    // 再生バーの進んだ部分は、つまみの下にかくれるところを消す(重ねたときにつまみの上に出ないように)
+    for(let i=3;i<gray.data.length;i+=4)if(knob.data[i])gray.data[i]=Math.round(gray.data[i]*(1-knob.data[i]/255));
+  }
+  const text=tint(await grab('text'),'white'), art=tint(await grab('art'),'white'), ui=tint(await grab('ui'),'white');
+  const shadow=isPl?null:await grab('shadow'); // 再生画面のジャケットの影(色はそのまま)。プレイリスト画面には影がないので作らない
+  // プレイリスト画面: 画面で曲が下のメニューに消えていくのと同じく、曲のリストの下のふち(メニューのすぐ上)を、下ほど透明にする
+  if(isPl){
+    np.classList.add('shot','frame'); const nr=np.getBoundingClientRect(), lr=$('plList').getBoundingClientRect(); np.classList.remove('shot','frame');
+    const k=text.height/nr.height, bot=Math.floor((lr.bottom-nr.top)*k), top=Math.max(0,Math.round(bot-64*k)), end=Math.min(text.height,Math.round(bot+10*k));
+    // bot から下(メニューの上のすきま)は、切れ目の1列が白く残らないよう、すべて透明にする
+    [text,art,ui].forEach(im=>{const d=im.data, W=im.width; for(let y=top;y<end;y++){const f=y<bot?(bot-y)/(bot-top):0; for(let x=0;x<W;x++){const i=(y*W+x)*4+3; d[i]=Math.round(d[i]*f)}}});
+  }
+  const w=text.width, h=text.height, comp=document.createElement('canvas'); comp.width=w; comp.height=h;
+  const cx=comp.getContext('2d');
+  [ui,shadow,art,text,gray,play,av].filter(Boolean).forEach(im=>cx.drawImage(C(im),0,0)); // 重ねた見た目(停止は非表示なので入れない)
+  return {w,h,comp,folders:[ // 下から順に並べる
+    {name:'白',opened:true,children:[{name:'UI',canvas:C(ui)},...(shadow?[{name:'ジャケット_影',canvas:C(shadow)}]:[]),{name:'ジャケット',canvas:C(art)},{name:'テキスト',canvas:C(text)}]},
+    {name:'黒',opened:true,children:isPl?[{name:'停止',canvas:C(pause),hidden:true},{name:'再生',canvas:C(play)},{name:'アイコン',canvas:C(av)}]:[{name:'グレー',canvas:C(gray)},{name:'停止',canvas:C(pause),hidden:true},{name:'再生',canvas:C(play)}]}
+  ]};
+}
+// テンプレート PSD: 再生画面とプレイリスト画面を1つにまとめる。「再生画面」と「プレイリスト」のフォルダに分け、プレイリストは非表示
+async function templatePsd(){
+  const ag=await loadPsd(), wasPl=np.classList.contains('pl-open'), sc=$('pl').scrollTop;
+  let a,b;
+  try{a=await screenLayers(false); b=await screenLayers(true)}
+  finally{np.classList.toggle('pl-open',wasPl); if(wasPl){renderPl(); $('pl').scrollTop=sc}} // 見ていた画面にもどす
+  const buf=ag.writePsd({width:a.w,height:a.h,canvas:a.comp,children:[
+    {name:'プレイリスト',hidden:true,opened:false,children:b.folders},
+    {name:'再生画面',opened:true,children:a.folders}
+  ]},{generateThumbnail:true});
+  return new Uint8Array(buf);
+}
+// zip にまとめる(圧縮しない形)。claude.ai の保存では .psd を直接渡せないため、zip に入れて渡す
+const CRC=(()=>{const t=new Uint32Array(256); for(let n=0;n<256;n++){let c=n; for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1; t[n]=c>>>0} return t})();
+function crc32(u){let c=0xffffffff; for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8); return (c^0xffffffff)>>>0}
+function zipOne(name,data){
+  const nm=new TextEncoder().encode(name), crc=crc32(data), n=data.length, d=new Date();
+  const time=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1), date=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  const put=(dv,fields)=>fields.forEach(([o,v,l])=>l===4?dv.setUint32(o,v,true):dv.setUint16(o,v,true));
+  const loc=new DataView(new ArrayBuffer(30)), cen=new DataView(new ArrayBuffer(46)), end=new DataView(new ArrayBuffer(22));
+  put(loc,[[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,time,2],[12,date,2],[14,crc,4],[18,n,4],[22,n,4],[26,nm.length,2],[28,0,2]]);
+  put(cen,[[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,0,2],[12,time,2],[14,date,2],[16,crc,4],[20,n,4],[24,n,4],[28,nm.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,0,4]]);
+  put(end,[[0,0x06054b50,4],[4,0,2],[6,0,2],[8,1,2],[10,1,2],[12,46+nm.length,4],[16,30+nm.length+n,4],[20,0,2]]);
+  return new Blob([loc,nm,data,cen,nm,end],{type:'application/zip'});
+}
+// 動くジャケットの各コマを時刻つきで取り出す(ブラウザの ImageDecoder があるときだけ。ないときは止まった1枚で写る)
+async function artFrames(signal){
+  if(!artBlob||!window.ImageDecoder||!/^image\/(gif|png|webp)$/.test(artBlob.type))return null;
+  try{
+    if(!(await ImageDecoder.isTypeSupported(artBlob.type)))return null;
+    const dec=new ImageDecoder({data:await artBlob.arrayBuffer(),type:artBlob.type}); await dec.tracks.ready;
+    const tr=dec.tracks.selectedTrack; if(!tr||!tr.animated||tr.frameCount<2){dec.close(); return null}
+    const cv=document.createElement('canvas'), ctx=cv.getContext('2d'), frames=[]; let t=0;
+    for(let i=0;i<Math.min(tr.frameCount,300);i++){
+      if(signal.aborted)break;
+      const {image}=await dec.decode({frameIndex:i}), sc=Math.min(1,640/Math.max(image.displayWidth,image.displayHeight)); // 写すには横640pxあれば足りる
+      cv.width=Math.round(image.displayWidth*sc); cv.height=Math.round(image.displayHeight*sc); ctx.drawImage(image,0,0,cv.width,cv.height);
+      frames.push({t,blob:await new Promise(r=>cv.toBlob(r,'image/png'))});
+      t+=Math.max(20,(image.duration||100000)/1000); image.close(); // duration はマイクロ秒。0 や短すぎるコマは 20ms にする(ブラウザと同じ扱い)
+    }
+    dec.close(); return frames.length>1?{frames,total:t,urls:new Map()}:null;
+  }catch(_){return null}
+}
+async function artFrameAt(af,ms){ // ms の時点で見えているコマの data URL(くり返し再生)
+  const t=ms%af.total; let k=0; for(let i=1;i<af.frames.length&&af.frames[i].t<=t;i++)k=i;
+  if(!af.urls.has(k))af.urls.set(k,await blobToData(af.frames[k].blob));
+  return {k,url:af.urls.get(k)};
+}
+// コマ撮り: 時計を止め、再生位置と画面の動き(スクロールや色の変化)を1コマぶんずつ進めて写す。
+// 作るのに時間がかかっても、できあがりは実際の速さで動く
+async function captureFrames({fps,ms,start,width,signal,onFrame,onProgress}){
+  const {lib,restore,filter}=await prepareCapture('rec'), af=await artFrames(signal); let artK=-1;
+  const wasPlaying=playing; if(playing){pausedAt=performance.now()-t0; playing=false}
+  const resumeAt=pausedAt, n=Math.max(1,Math.round(ms/1000*fps)), dt=1000/fps, vt=new Map();
+  try{
+    const opt={pixelRatio:width/np.getBoundingClientRect().width, filter, fontEmbedCSS:await lib.getFontEmbedCSS(np).catch(()=>undefined)};
+    pausedAt=start; if(L.length){idx=lineAt(Math.min(start,Math.max(0,total-1))); show(false)}
+    if(isSafari)await lib.toCanvas(np,opt).catch(()=>{}); // Safari の1回目は抜けがあるので捨てる
+    for(let i=0;i<n;i++){
+      if(signal.aborted)throw {code:'aborted'};
+      pausedAt=start+i*dt; tick();
+      for(const a of document.getAnimations()){const t=vt.has(a)?vt.get(a)+dt:(i?0:(a.currentTime||0)); vt.set(a,t); a.pause(); a.currentTime=t}
+      if(af){const {k,url}=await artFrameAt(af,i*dt); if(k!==artK){artK=k; const ims=[$('art'),$('bigImg')]; ims.forEach(el=>{el.src=url}); await Promise.all(ims.map(el=>el.decode().catch(()=>{})))}}
+      await onFrame(await lib.toCanvas(np,opt),i,n);
+      onProgress(i+1,n);
+    }
+  }finally{
+    // 止めた動きを元に戻す(終わっていた動きは終わったままにして、やり直させない)
+    document.getAnimations().forEach(a=>{try{const end=a.effect&&a.effect.getComputedTiming().endTime; if(isFinite(end)&&a.currentTime>=end)a.finish(); else a.play()}catch(_){}});
+    restore(); pausedAt=resumeAt; if(wasPlaying){t0=performance.now()-pausedAt; playing=true}
+    if(L.length){idx=lineAt(Math.min(posNow(),Math.max(0,total-1))); show(false)}
+  }
+}
+const pageBg=()=>getComputedStyle(document.body).backgroundColor;
+async function makeGif(ms,start,signal,onProgress){
+  const {GIFEncoder,quantize,applyPalette}=await loadGifenc();
+  const fps=12, w=Math.min(360,Math.round(np.getBoundingClientRect().width)), gif=GIFEncoder(), bg=pageBg(); let cv2,ctx;
+  await captureFrames({fps,ms,start,width:w,signal,onProgress,onFrame:cv=>{
+    if(!cv2){cv2=document.createElement('canvas'); cv2.width=w; cv2.height=Math.round(cv.height*w/cv.width); ctx=cv2.getContext('2d',{willReadFrequently:true})}
+    ctx.fillStyle=bg; ctx.fillRect(0,0,cv2.width,cv2.height); ctx.drawImage(cv,0,0,cv2.width,cv2.height);
+    const {data}=ctx.getImageData(0,0,cv2.width,cv2.height), pal=quantize(data,256);
+    gif.writeFrame(applyPalette(data,pal),cv2.width,cv2.height,{palette:pal,delay:Math.round(1000/fps)});
+  }});
+  gif.finish(); return new Blob([gif.bytes()],{type:'image/gif'});
+}
+async function makeMp4(ms,start,signal,onProgress){
+  if(!window.VideoEncoder||!window.VideoFrame)throw {code:'novideo'};
+  const M=await loadMuxer(), r=np.getBoundingClientRect(), sc=Math.min(2,1080/r.width,1920/r.height);
+  const W=Math.round(r.width*sc/2)*2, H=Math.round(r.height*sc/2)*2, fps=24; // 横1080・縦1920まで、偶数の大きさにする
+  let cfg=null;
+  for(const codec of ['avc1.640028','avc1.4d0028','avc1.42e028']){
+    const c={codec,width:W,height:H,bitrate:8e6,framerate:fps};
+    try{if((await VideoEncoder.isConfigSupported(c)).supported){cfg=c; break}}catch(_){}
+  }
+  if(!cfg)throw {code:'novideo'};
+  const muxer=new M.Muxer({target:new M.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H},fastStart:'in-memory'});
+  let err=null; const enc=new VideoEncoder({output:(c,meta)=>muxer.addVideoChunk(c,meta),error:e=>{err=e}});
+  enc.configure(cfg);
+  const cv2=document.createElement('canvas'); cv2.width=W; cv2.height=H; const ctx=cv2.getContext('2d'), bg=pageBg();
+  try{
+    await captureFrames({fps,ms,start,width:W,signal,onProgress,onFrame:async(cv,i)=>{
+      if(err)throw err;
+      ctx.fillStyle=bg; ctx.fillRect(0,0,W,H); ctx.drawImage(cv,0,0,W,H);
+      const f=new VideoFrame(cv2,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});
+      enc.encode(f,{keyFrame:i%(fps*2)===0}); f.close();
+      while(enc.encodeQueueSize>4)await new Promise(r=>setTimeout(r,5));
+    }});
+    await enc.flush(); if(err)throw err; muxer.finalize();
+  }finally{if(enc.state!=='closed')enc.close()}
+  return new Blob([muxer.target.buffer],{type:'video/mp4'});
+}
+
+// 保存のウインドウ
+const SHOT_MS={'3':3000,'5':5000,'10':10000}, SHOT_MAX={gif:15000,mp4:60000};
+const SHOT_HELP={png:'いまの画面を1枚の画像にします。',frame:'背景・グラデーション・影を抜いた透明なフレームを、PSD(「黒」「白」のフォルダに分けたレイヤー)で保存します。ジャケットは白い四角になります。再生画面とプレイリスト画面を1つの PSD にまとめます(プレイリストのフォルダは非表示)。',gif:'再生しているところを、くり返し動く画像にします。チャットや SNS に貼りやすい形です(横 360px・1秒12コマ・最長15秒)。',mp4:'再生しているところを動画にします。GIF よりきれいで、長くできます(1秒24コマ・最長60秒)。'};
+function shotPlan(){ // いつから何ミリ秒写すか
+  if(S.shotFmt==='png'||S.shotFmt==='frame')return null;
+  const max=SHOT_MAX[S.shotFmt];
+  if(S.shotLen==='song'){const len=total||stepMs(); return {start:0,ms:Math.min(len,max),cut:len>max}}
+  return {start:L.length?Math.min(posNow(),total):0,ms:SHOT_MS[S.shotLen],cut:false};
+}
+function shotForm(){
+  segSet('sFmt',S.shotFmt); segSet('sLen',S.shotLen);
+  const still=S.shotFmt==='png'||S.shotFmt==='frame';
+  $('sLenFld').hidden=still; $('sFmtHelp').textContent=SHOT_HELP[S.shotFmt];
+  const pl=shotPlan();
+  $('sLenHelp').textContent=!pl?'':S.shotLen==='song'?`最初から最後まで写します(${(pl.ms/1000).toFixed(1)}秒)。`+(pl.cut?`長いので、最初の${SHOT_MAX[S.shotFmt]/1000}秒までにします。`:''):`いまの再生位置から${pl.ms/1000}秒ぶん写します。`;
+  $('sGo').textContent=still?'保存する':'作って保存する';
+}
+let shotJob=null; // 作っている最中は AbortController
+function shotBusy(on){
+  const d=$('shotDlg'); if(on)d.dataset.busy='1'; else delete d.dataset.busy;
+  $('sGo').disabled=on; ['sFmt','sLen'].forEach(id=>$(id).querySelectorAll('button').forEach(b=>b.disabled=on));
+  $('sCancel').textContent=on?'作るのをやめる':'閉じる';
+}
+$('shotBtn').onclick=()=>{shotForm(); $('sProg').hidden=true; shotBusy(false); openDlg($('shotDlg'))};
+['sFmt','sLen'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-v]'); if(!b||shotJob)return; S[id==='sFmt'?'shotFmt':'shotLen']=b.dataset.v; save(); $('sProg').hidden=true; shotForm()}));
+$('sCancel').onclick=()=>{if(shotJob)shotJob.abort(); else $('shotDlg').close()};
+$('shotDlg').addEventListener('cancel',e=>{if(shotJob){e.preventDefault(); shotJob.abort()}});
+$('sGo').onclick=async()=>{
+  if(shotJob)return;
+  const fmt=S.shotFmt;
+  if(fmt==='png'||fmt==='frame'){
+    $('shotDlg').close();
+    if(fmt==='frame'){
+      // テンプレートは PSD だけ。作るあいだは画面をおおって、切りかわりを見せない
+      document.body.classList.add('cap');
+      try{
+        const base=fileName('png').replace(/\.png$/,'-template');
+        let psd; try{psd=await templatePsd()}finally{document.body.classList.remove('cap')}
+        const inClaude=!!(window.claude&&window.claude.use);
+        const blob=inClaude?zipOne(base+'.psd',psd):new Blob([psd],{type:'image/vnd.adobe.photoshop'}), name=base+(inClaude?'.zip':'.psd');
+        toast('保存の準備ができました',1500);
+        try{await saveFile(name,blob); toast(name.endsWith('.zip')?'PSD を zip にまとめて保存しました':'テンプレートを保存しました',3000)}catch(e){toast(saveMsg(e),4000)}
+      }catch(_){toast('テンプレートを作れませんでした。通信状態を確かめて、もう一度お試しください。',4000)}
+      return;
+    }
+    toast('画像を作っています…',0);
+    try{const b=await makePng(false); toast('保存の準備ができました',1500);
+      try{await saveFile(fileName('png'),b); toast('画像を保存しました')}catch(e){toast(saveMsg(e),4000)}}
+    catch(_){toast('画像を作れませんでした。もう一度お試しください。',4000)}
+    return;
+  }
+  const pl=shotPlan(), txt=$('sProgTxt'), bar=$('sBar');
+  shotJob=new AbortController(); shotBusy(true); keepAwake(true); $('sProg').hidden=false;
+  const prog=(i,n)=>{bar.style.width=(i/n*100).toFixed(1)+'%'; txt.textContent=`コマを作っています(${i} / ${n})。作り終わるまで、この画面を開いたままにしてください。`};
+  bar.style.width='0'; txt.textContent='準備しています…';
+  try{
+    const blob=fmt==='gif'?await makeGif(pl.ms,pl.start,shotJob.signal,prog):await makeMp4(pl.ms,pl.start,shotJob.signal,prog);
+    txt.textContent='できあがりました。保存の確認が出たら、保存を選んでください。';
+    try{await saveFile(fileName(fmt),blob); shotJob=null; shotBusy(false); $('shotDlg').close(); toast(fmt==='gif'?'GIF を保存しました':'動画を保存しました')}
+    catch(e){txt.textContent=saveMsg(e)}
+  }catch(e){
+    txt.textContent=e&&e.code==='aborted'?'作るのをやめました。':e&&e.code==='novideo'?'このブラウザでは動画を作れません。GIF をお試しください(動画は Chrome・Edge・Safari の新しい版で作れます)。':'作れませんでした。通信状態を確かめて、もう一度お試しください。';
+  }finally{shotJob=null; shotBusy(false); keepAwake(np.classList.contains('preview'))}
+};
+
+// トリミング(再生画面の上でドラッグ・ピンチ・ホイール)
+const inCrop=()=>np.classList.contains('crop');
+// 何をトリミングするか: 背景(画面いっぱい)か、ジャケット(正方形)か
+const CROP={
+  bg:{box:()=>$('bg'),x:'cx',y:'cy',z:'cz',after:()=>layoutBg(),msg:'背景画像: 画面をドラッグして位置を、スライダー(またはピンチ・ホイール)で大きさを決めます。'},
+  art:{box:()=>S.layout==='art'?$('bigArt'):$('artBox'),x:'ax',y:'ay',z:'az',after:()=>layoutArt(),msg:'ジャケット画像: 画面をドラッグして正方形に切りぬく位置を、スライダー(またはピンチ・ホイール)で大きさを決めます。'}
+};
+let cropT=CROP.bg;
+function enterCrop(t){cropT=CROP[t]; $('customDlg').close(); $('cropMsg').textContent=cropT.msg; np.classList.add('crop'); np.classList.toggle('crop-art',t==='art'); cropForm()}
+function exitCrop(){np.classList.remove('crop','crop-art','dragging'); ptrs.clear(); save(); fillForm(); openDlg($('customDlg'))}
+function cropForm(){$('cZoom').value=S[cropT.z]; $('cZoomOut').textContent=Math.round(S[cropT.z]*100)+'%'}
+function setZoom(z){S[cropT.z]=clamp(z,1,4); cropT.after(); cropForm(); save()}
+function panBy(dx,dy){
+  const g=geomOf(cropT.box(),S[cropT.z]); if(!g)return;
+  if(g.w>g.W)S[cropT.x]=clamp(S[cropT.x]-dx/(g.w-g.W),0,1);
+  if(g.h>g.H)S[cropT.y]=clamp(S[cropT.y]-dy/(g.h-g.H),0,1);
+  cropT.after(); save();
+}
+const ptrs=new Map(); let pinch0=0, zoom0=1;
+const ptrDist=()=>{const [a,b]=[...ptrs.values()]; return Math.hypot(a.x-b.x,a.y-b.y)};
+np.addEventListener('pointerdown',e=>{
+  if(!inCrop()||e.target.closest('.crop-bar'))return;
+  try{np.setPointerCapture(e.pointerId)}catch(_){} ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); np.classList.add('dragging');
+  if(ptrs.size===2){pinch0=ptrDist(); zoom0=S[cropT.z]}
+});
+np.addEventListener('pointermove',e=>{
+  const p=ptrs.get(e.pointerId); if(!p)return;
+  const dx=e.clientX-p.x, dy=e.clientY-p.y; p.x=e.clientX; p.y=e.clientY;
+  if(ptrs.size===1)panBy(dx,dy); else if(ptrs.size===2&&pinch0)setZoom(zoom0*ptrDist()/pinch0);
+});
+['pointerup','pointercancel'].forEach(t=>np.addEventListener(t,e=>{ptrs.delete(e.pointerId); if(ptrs.size<2)pinch0=0; if(!ptrs.size)np.classList.remove('dragging')}));
+np.addEventListener('wheel',e=>{if(!inCrop())return; e.preventDefault(); setZoom(S[cropT.z]*Math.exp(-e.deltaY*.0015))},{passive:false});
+$('cZoom').addEventListener('input',e=>setZoom(+e.target.value));
+$('cReset').onclick=()=>{S[cropT.x]=S[cropT.y]=.5; setZoom(1)};
+$('cDone').onclick=exitCrop;
+$('fBgCrop').onclick=()=>enterCrop('bg');
+$('fArtCrop').onclick=()=>enterCrop('art');
+
+// キーボード
+document.addEventListener('keydown',e=>{
+  if(inCrop()){if(e.key==='Escape'||e.key==='Enter')exitCrop(); return}
+  if(document.querySelector('dialog[open]')||e.target.closest('input,textarea,select,[contenteditable]')||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='Escape'&&np.classList.contains('preview'))setPreview(false);
+  else if(e.key==='Escape'&&np.classList.contains('pl-open'))setPl(false);
+  else if(e.key===' '&&!e.target.closest('button')){e.preventDefault(); togglePlay()}
+  else if(e.key==='ArrowLeft'){e.preventDefault(); go(idx-1)}
+  else if(e.key==='ArrowRight'){e.preventDefault(); go(idx+1)}
+});
+
+// ポップアップ
+const openDlg=d=>{if(!d.open)d.showModal()};
+document.addEventListener('click',e=>{const c=e.target.closest('[data-close]'); if(c)c.closest('dialog').close()});
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&!d.dataset.busy)d.close()})); // 作っている最中は外を押しても閉じない
+$('helpBtn').onclick=()=>{openDlg($('helpDlg')); helpGo(0,false); helpMark()};
+$('helpDlg').addEventListener('click',e=>{const b=e.target.closest('[data-jump]'); if(b)helpGo(hSecs.indexOf($(b.dataset.jump)))});
+// 使い方の横スライド: いま見ている項目を、上の見出しと「2 / 7」に合わせる
+const hTrack=$('hTrack'), hSecs=[...hTrack.children];
+hSecs.forEach((sec,i)=>{const b=document.createElement('button'); b.type='button'; b.setAttribute('role','tab'); b.textContent=sec.querySelector('h3').textContent.trim(); b.onclick=()=>helpGo(i); $('hNav').append(b)});
+const helpIdx=()=>Math.round(hTrack.scrollLeft/Math.max(1,hTrack.clientWidth));
+function helpGo(i,smooth=true){i=clamp(i,0,hSecs.length-1); hTrack.scrollTo({left:hSecs[i].offsetLeft-hTrack.offsetLeft,behavior:smooth&&!reduce.matches?'smooth':'auto'})}
+function helpMark(){
+  const i=clamp(helpIdx(),0,hSecs.length-1);
+  [...$('hNav').children].forEach((b,k)=>{b.setAttribute('aria-selected',k===i); if(k===i)b.scrollIntoView({block:'nearest',inline:'nearest'})});
+  $('hPos').textContent=`${i+1} / ${hSecs.length}`; $('hPrev').disabled=i===0; $('hNext').disabled=i===hSecs.length-1;
+}
+let hT=0; hTrack.addEventListener('scroll',()=>{cancelAnimationFrame(hT); hT=requestAnimationFrame(helpMark)});
+$('hPrev').onclick=()=>helpGo(helpIdx()-1); $('hNext').onclick=()=>helpGo(helpIdx()+1);
+$('helpDlg').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault(); helpGo(helpIdx()+(e.key==='ArrowRight'?1:-1))}});
+
+$('customBtn').onclick=()=>{setCPage(np.classList.contains('pl-open')?'pl':'np'); fillForm(); $('pName').value=activeName; slotState(); renderPresets(); openDlg($('customDlg'))};
+
+// ===== カスタマイズ =====
+$('fFont').innerHTML=Object.entries(FONTS).map(([k,f])=>`<button type="button" data-v="${k}"><b style='font-family:${f.css}'>あいう Aa</b><small>${f.label}</small></button>`).join('');
+let fontsShown=false;
+function segSet(id,v){$(id).querySelectorAll('button[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)))}
+function timeHelp(){
+  const sp=timeSpec();
+  $('rowDate').hidden=S.timeMode!=='date'; $('rowCustom').hidden=S.timeMode!=='custom';
+  $('fTimeHelp').textContent=S.timeMode==='date'?`制作日から作ります(2026年10月24日 → 26:10:24)。いまは ${sp.label}`:S.timeMode==='chars'?`歌詞の文字数(${charCount()}字)から作ります。いまは ${sp.label}`:`コロン区切り(03:45)か、数字だけ(1500 → 15:00)。いまは ${sp.label}`;
+  $('fSpeedHelp').textContent=timed?'歌詞に時間が書いてあるので、時間のない行と最後の行の長さにだけ使います。':'';
+}
+function countText(){$('fChars').textContent=` いまは${L.length}行・${charCount()}字です。`+(timed?'時間の指定があります。':'')}
+function imgForm(){
+  $('fBgThumb').hidden=!bgURL; if(bgURL)$('fBgThumb').src=bgURL; $('fBgDel').hidden=$('fBgCrop').hidden=!bgURL;
+  $('fArtThumb').hidden=!artURL; if(artURL)$('fArtThumb').src=artURL; $('fArtDel').hidden=$('fArtCrop').hidden=!artURL;
+}
+// スライダーと色の表示。data-s / data-c の入力欄は、そのまま S の同じ名前の値につながる
+const FMT={asBlur:v=>v?v+'px':'なし', asOp:v=>v+'%', asSize:v=>v==0?'ふつう':(v>0?'+':'')+v+'px', txt:v=>v?v.toUpperCase():'配色に合わせる', shC:v=>v?v.toUpperCase():'配色に合わせる', shade:v=>v==100?'ふつう':v+'%', shRange:v=>'下から '+v+'%', dimA:v=>v+'%', blur:v=>v?(v/10).toFixed(1)+'px':'なし', lyPos:v=>'上から '+v+'%', lyRange:v=>v==100?'ふつう':v+'%', tSize:v=>v+'%', nSize:v=>v+'%'};
+function outs(){
+  document.querySelectorAll('output[data-o]').forEach(o=>{const k=o.dataset.o; o.textContent=AUTO[k]?(e=>e.c?e.c.toUpperCase()+(e.auto?'(自動)':''):'配色に合わせる')(effColor(k)):FMT[k]?FMT[k](S[k]):String(S[k]).toUpperCase()});
+  document.querySelectorAll('[data-mode]').forEach(e=>e.textContent=isDark()?'ダーク用':'ライト用');
+  // 色を選んでいないときは、いま使っている配色の色を見本に出す
+  const cs=getComputedStyle(document.body), hex=v=>'#'+v.split(',').map(n=>(+n).toString(16).padStart(2,'0')).join('');
+  document.querySelectorAll('[data-c]').forEach(i=>{const k=i.dataset.c; i.value=(AUTO[k]?effColor(k).c:S[k])||(k==='txt'?hex(cs.getPropertyValue('--hi-rgb').trim()):k==='shC'?hex(cs.getPropertyValue('--sh-rgb').trim()):DEF[k])});
+  // すでにはじめの値なら「元に戻す」は押せなくする
+  document.querySelectorAll('[data-reset]').forEach(b=>{b.disabled=b.dataset.reset.split(',').every(k=>AUTO[k]?!effColor(k).c:S[k]===DEF[k])});
+}
+const SEGS=[['fTheme','theme'],['fLayout','layout'],['fTimeMode','timeMode'],['fFlow','flow'],['fEnd','end'],['fRatio','ratio'],['fFont','font'],['fSize','size'],['fAlign','align']];
+function fillForm(){
+  if(!fontsShown){fontsShown=true; Object.keys(FONTS).forEach(needFont)} // 見本を見せるため、はじめて開いたときにまとめて読み込む
+  $('fPlTracks').value=S.plTracks; $('fPlDesc').value=S.plDesc; $('fPlBy').value=S.plBy;
+  $('fPlName').value=S.band;
+  $('fTitle').value=S.title; $('fName').value=S.name; $('fBand').value=S.band; $('fLyrics').value=S.lyrics; $('fDate').value=S.date; $('fCustom').value=S.custom;
+  $('fSpeed').value=S.speed; $('fSpeedOut').textContent=(+S.speed).toFixed(1)+'秒';
+  document.querySelectorAll('[data-s]').forEach(i=>i.value=S[i.dataset.s]); outs();
+  SEGS.forEach(([id,k])=>segSet(id,S[k])); segSet('fShadow',S.artShadow?'on':'off'); segSet('fTxtAuto',S.txtAuto?'on':'off'); segSet('fShAuto',S.shAuto?'on':'off');
+  countText(); imgForm(); timeHelp();
+}
+const PLAYK=new Set(['timeMode','date','custom','end','liked','shuffle','plDesc','plBy','plTracks']); // 見た目を描き直さなくてよい値
+function upd(k,v){
+  S[k]=v; save();
+  if(k==='lyrics'){drawLyrics(); countText()}
+  else if(k==='title'||k==='name'||k==='band'||k.startsWith('pl'))applyText();
+  else if(!PLAYK.has(k)){applyStyle(); show(false)}
+  timeHelp(); paintToggles();
+}
+document.querySelectorAll('[data-s]').forEach(i=>i.addEventListener('input',()=>{upd(i.dataset.s,+i.value); outs()}));
+document.querySelectorAll('[data-c]').forEach(i=>i.addEventListener('input',()=>{
+  const k=i.dataset.c; if(!AUTO[k]){upd(k,i.value); outs(); return}
+  if(S[AUTO[k]])S[isDark()?k:k+'D']=''; // 自動調整がオンなら、もう一方の配色の色はこの色から作り直す
+  upd(ck(k),i.value); outs();
+}));
+// 色味の自動調整のオン・オフ。オフにしたときは、いま自動で作っている色をそのまま残す(見た目が急に変わらないように)
+[['fTxtAuto','txt'],['fShAuto','shC']].forEach(([id,k])=>$(id).addEventListener('click',e=>{
+  const b=e.target.closest('button[data-v]'); if(!b)return; segSet(id,b.dataset.v); const on=b.dataset.v==='on';
+  if(!on){[false,true].forEach(dk=>{const me=dk?k+'D':k, ot=dk?k:k+'D'; if(!S[me]&&S[ot])S[me]=adapt(S[ot],k,dk)})}
+  upd(AUTO[k],on); applyStyle(); show(false); outs();
+}));
+// 「元に戻す」: その項目の値をまとめてはじめの値にする
+document.querySelectorAll('[data-reset]').forEach(b=>b.addEventListener('click',()=>{
+  b.dataset.reset.split(',').forEach(k=>{if(AUTO[k]){S[ck(k)]=''; if(S[AUTO[k]])S[k]=S[k+'D']=''}else S[k]=DEF[k]}); // 自動調整がオンなら、両方の配色の色を戻す save(); applyStyle(); show(false);
+  document.querySelectorAll('[data-s]').forEach(i=>i.value=S[i.dataset.s]); outs();
+}));
+$('fTitle').addEventListener('input',e=>upd('title',e.target.value));
+$('fName').addEventListener('input',e=>upd('name',e.target.value));
+$('fBand').addEventListener('input',e=>upd('band',e.target.value));
+$('fPlName').addEventListener('input',e=>upd('band',e.target.value));
+// カスタマイズのページ切りかえ。開いたときは、いま見ている画面のページを出す
+const CPAGES={np:['ctNp','cpNp'],pl:['ctPl','cpPl'],sv:['ctSv','cpSv']}; // 再生画面/プレイリスト/設定の保存
+function setCPage(pg){
+  Object.entries(CPAGES).forEach(([k,[t,c]])=>{const on=k===pg; $(t).setAttribute('aria-selected',on); $(t).tabIndex=on?0:-1; $(c).hidden=!on});
+  $('fBand').value=S.band; $('fPlName').value=S.band; $('cBody').scrollTop=0;
+}
+document.querySelector('.ctabs').addEventListener('click',e=>{const b=e.target.closest('[data-page]'); if(b)setCPage(b.dataset.page)});
+document.querySelector('.ctabs').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault(); const ks=Object.keys(CPAGES), i=ks.findIndex(k=>$(CPAGES[k][0]).getAttribute('aria-selected')==='true'), pg=ks[(i+(e.key==='ArrowRight'?1:ks.length-1))%ks.length]; setCPage(pg); $(CPAGES[pg][0]).focus()}});
+$('fLyrics').addEventListener('input',e=>upd('lyrics',e.target.value));
+$('fDate').addEventListener('input',e=>upd('date',e.target.value));
+$('fCustom').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^\d:]/g,''); upd('custom',e.target.value)});
+$('fSpeed').addEventListener('input',e=>{
+  const pos=posNow(), r=Math.max(1,+e.target.value)*1000/stepMs(); S.speed=+e.target.value;
+  timeline(); if(!timed)setPos(pos*r); // 行の中での進み具合を保ったまま速さを変える
+  $('fSpeedOut').textContent=S.speed.toFixed(1)+'秒'; save()});
+$('fShadow').addEventListener('click',e=>{const b=e.target.closest('button[data-v]'); if(!b)return; segSet('fShadow',b.dataset.v); upd('artShadow',b.dataset.v==='on')});
+SEGS.forEach(([id,k])=>$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-v]'); if(!b)return; segSet(id,b.dataset.v); upd(k,b.dataset.v); if(k==='theme')outs()}));
+// 端末やclaude.aiの配色が変わったら、色見本を合わせ直す
+// 文字の色・グラデーションの色はライト用とダーク用で別なので、配色が変わったら色も切りかえる
+const themeChanged=()=>{applyStyle(); show(false); if($('customDlg').open)outs()};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeChanged);
+new MutationObserver(themeChanged).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+// 設定と画像をまとめて入れかえる(保存枠・ファイルの読み込み・はじめに戻す)
+async function applyAll(settings,bg,art,plc=null,aud=null){
+  clearTimeout(saveT); S=normalize(settings); try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}
+  useBlob(bg); useArt(art); usePlc(plc); useAud(aud);
+  await Promise.all([bg?store.set('bg',bg):store.del('bg'), art?store.set('art',art):store.del('art'), plc?store.set('plc',plc):store.del('plc'), aud?store.set('aud',aud):store.del('aud')]).catch(()=>{});
+  idx=0; setPos(0); drawLyrics(); applyText(); applyStyle(); fillForm(); layoutBg();
+}
+$('resetBtn').onclick=async()=>{
+  if(!await ask(`いまの保存枠「${activeName}」の設定を、曲名・歌詞・背景画像・ジャケット画像・プレイリストの画像・音源もふくめて、すべてはじめの状態に戻します。ほかの保存枠は変わりません。`,'はじめに戻す',true))return;
+  try{localStorage.removeItem(OLD_BGKEY)}catch(_){}
+  await applyAll({date:today()},null,null); $('fBgEst').textContent='はじめの設定に戻しました。';
+};
+
+// 画像(大きすぎるときだけ長い辺を縮める)
+function shrink(file,max){return new Promise((ok,ng)=>{const u=URL.createObjectURL(file), im=new Image();
+  im.onload=()=>{URL.revokeObjectURL(u);
+    const sc=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));
+    if(sc===1&&/^image\/(jpeg|png|webp)$/.test(file.type)&&file.size<8e6){ok(file);return}
+    const c=document.createElement('canvas'); c.width=Math.round(im.naturalWidth*sc); c.height=Math.round(im.naturalHeight*sc);
+    const g=c.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(im,0,0,c.width,c.height);
+    c.toBlob(b=>b?ok(b):ng(new Error('x')),'image/jpeg',.92)};
+  im.onerror=()=>{URL.revokeObjectURL(u); ng(new Error('x'))}; im.src=u})}
+async function setBg(file){
+  const est=$('fBgEst');
+  if(!file||!/^image\//.test(file.type)){est.textContent='画像ファイルを選んでください。';return}
+  est.textContent='読み込んでいます…';
+  try{const b=await shrink(file,2560);
+    S.cx=S.cy=.5; S.cz=1; save(); // 新しい画像はトリミングをはじめから
+    useBlob(b); let kept=true; try{await store.set('bg',b)}catch(_){kept=false}
+    est.textContent=kept?'背景画像を変えました。':'背景画像を変えました(このブラウザには保存できませんでした)。'}
+  catch(_){est.textContent='この画像は読み込めませんでした。別の画像でお試しください。'}
+}
+// 動く画像か(GIF・APNG・アニメーション WebP)。APNG は acTL、WebP は ANIM の印がファイルの先頭近くにある
+async function isAnimated(file){
+  if(file.type==='image/gif')return true;
+  if(!/^image\/(png|apng|webp)$/.test(file.type))return false;
+  const b=new Uint8Array(await file.slice(0,262144).arrayBuffer()), tag=[...(file.type==='image/webp'?'ANIM':'acTL')].map(c=>c.charCodeAt(0));
+  for(let i=0;i<b.length-4;i++)if(b[i]===tag[0]&&b[i+1]===tag[1]&&b[i+2]===tag[2]&&b[i+3]===tag[3])return true;
+  return false;
+}
+const ANIM_MAX=20e6; // 動く画像はこの大きさまで、作り直さずそのまま使う(作り直すと止まった1枚になるため)
+async function setArt(file){
+  const est=$('fArtEst');
+  if(!file||!/^image\//.test(file.type)){est.textContent='画像ファイルを選んでください。';return}
+  est.textContent='読み込んでいます…';
+  try{
+    const anim=await isAnimated(file).catch(()=>false), keepAnim=anim&&file.size<=ANIM_MAX;
+    // APNG は種類を image/png にそろえる(書き出したファイルを読み込めるように)
+    const b=keepAnim?new Blob([file],{type:file.type==='image/apng'?'image/png':file.type}):await shrink(file,1024);
+    S.ax=S.ay=.5; S.az=1; save(); // 新しい画像はトリミングをはじめから
+    useArt(b); let kept=true; try{await store.set('art',b)}catch(_){kept=false}
+    est.textContent=(kept?'ジャケット画像を変えました。':'ジャケット画像を変えました(このブラウザには保存できませんでした)。')
+      +(keepAnim?'動く画像なので、動いたまま使います。':anim?'動く画像ですが 20MB より大きいので、止まった1枚として使います。':'');
+  }catch(_){est.textContent='この画像は読み込めませんでした。別の画像でお試しください。'}
+}
+$('fBg').addEventListener('change',e=>{setBg(e.target.files[0]); e.target.value=''});
+$('fBgDel').onclick=()=>{S.cx=S.cy=.5; S.cz=1; save(); store.del('bg').catch(()=>{}); try{localStorage.removeItem(OLD_BGKEY)}catch(_){} useBlob(null); $('fBgEst').textContent='背景画像を外しました。'};
+$('fArt').addEventListener('change',e=>{setArt(e.target.files[0]); e.target.value=''});
+$('fArtDel').onclick=()=>{S.ax=S.ay=.5; S.az=1; save(); store.del('art').catch(()=>{}); useArt(null); $('fArtEst').textContent='ジャケット画像を外しました。'};
+// 画面に画像をドラッグしても背景にできる(ページの中から始まったドラッグは無視する)
+let innerDrag=false;
+document.addEventListener('dragstart',()=>{innerDrag=true});
+document.addEventListener('dragend',()=>{innerDrag=false});
+['dragover','drop'].forEach(t=>document.addEventListener(t,e=>{if(!innerDrag&&e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault(); if(t==='drop')setBg(e.dataTransfer.files[0])}}));
+
+// ===== 設定の保存枠(IndexedDB の presets に、設定と画像をまとめて入れる) =====
+// いま開いている保存枠(activeId)に、変更があるたびに自動で保存する。どの枠を開いているかは localStorage に覚えておく
+const SLOTKEY='np-maker-slot';
+const getPresets=async()=>(await store.get('presets'))||[];
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const fmtDate=t=>{const d=new Date(t); return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`};
+let activeId='', activeName='', slotsReady=false, slotT=0, slotOk=true, renaming=false;
+function rememberSlot(){try{localStorage.setItem(SLOTKEY,activeId)}catch(_){}}
+function scheduleSlot(){if(!slotsReady)return; clearTimeout(slotT); slotT=setTimeout(saveSlot,700)}
+async function saveSlot(){
+  clearTimeout(slotT);
+  try{
+    const list=await getPresets(); let p=list.find(x=>x.id===activeId);
+    if(!p){p={id:newId()}; activeId=p.id; list.unshift(p); rememberSlot()}
+    Object.assign(p,{name:activeName||'無題',date:Date.now(),settings:{...S},bg:bgBlob,art:artBlob,plc:plcBlob,aud:audBlob});
+    await store.set('presets',list); slotOk=true;
+  }catch(_){slotOk=false}
+  slotState(); if($('customDlg').open&&!renaming)renderPresets(); // 名前を書きかえている途中は描き直さない
+}
+function slotState(){
+  $('pState').textContent=slotOk?`変更は自動でこの保存枠に保存されます(最後の保存 ${fmtDate(Date.now()).split(' ')[1]})。`:'このブラウザでは保存枠に保存できません(いまの設定はこの画面にだけ残ります)。';
+}
+// はじめて開いたとき: 前回の保存枠を開く。なければ、いまの設定から1つ作る
+async function initSlots(){
+  try{
+    const list=await getPresets(); let id=''; try{id=localStorage.getItem(SLOTKEY)||''}catch(_){}
+    const p=list.find(x=>x.id===id);
+    if(p){activeId=p.id; activeName=p.name}else{activeId=''; activeName=`保存 ${list.length+1}`}
+  }catch(_){activeName='保存 1'}
+  slotsReady=true; $('pName').value=activeName; await saveSlot();
+}
+async function renderPresets(){
+  const ul=$('pList'); let list=[];
+  try{list=await getPresets()}catch(_){ul.innerHTML='<li class="none">このブラウザでは保存枠を使えません</li>'; return}
+  ul.textContent='';
+  list.forEach(p=>{
+    const li=document.createElement('li'), nm=document.createElement('div'), b=document.createElement('b'), sm=document.createElement('small');
+    const row=document.createElement('div'), ren=document.createElement('button');
+    ren.type='button'; ren.className='ren'; ren.innerHTML=icon('pencil'); ren.dataset.a='ren'; ren.dataset.id=p.id; ren.setAttribute('aria-label',`「${p.name}」の名前を変える`);
+    row.className='nmrow'; nm.className='nm'; b.textContent=p.name; sm.textContent=fmtDate(p.date); row.append(b,ren); nm.append(row,sm); li.append(nm);
+    if(p.id===activeId){li.classList.add('on'); const t=document.createElement('span'); t.className='now'; t.textContent='使用中'; li.append(t)}
+    else [['開く','open'],['削除','del']].forEach(([t,a])=>{const btn=document.createElement('button'); btn.type='button'; btn.className='btn sm'+(a==='open'?' main':''); btn.textContent=t; btn.dataset.a=a; btn.dataset.id=p.id; li.append(btn)});
+    ul.append(li);
+  });
+}
+// 別の保存枠に切り替える(いまの枠は先に保存しておくので、確認は出さない)
+async function openSlot(p){
+  await saveSlot(); activeId=p.id; activeName=p.name; rememberSlot(); $('pName').value=activeName;
+  await applyAll(p.settings,p.bg||null,p.art||null,p.plc||null,p.aud||null); await saveSlot();
+}
+async function openNewSlot(settings,bg,art,name,plc=null,aud=null){
+  await saveSlot(); activeId=''; activeName=name; $('pName').value=activeName;
+  await applyAll(settings,bg,art,plc,aud); await saveSlot();
+}
+$('pName').addEventListener('input',()=>{activeName=$('pName').value.trim()||'無題'; scheduleSlot()});
+$('pNew').onclick=async()=>{const n=(await getPresets().catch(()=>[])).length+1; await openNewSlot({date:today()},null,null,`保存 ${n}`); $('pEst').textContent='新しい保存枠を作りました。はじめの設定から始まります。'};
+$('pDup').onclick=async()=>{const name=`${activeName} のコピー`; await openNewSlot({...S},bgBlob,artBlob,name,plcBlob,audBlob); $('pEst').textContent=`「${name}」を作りました。いまはこちらを開いています。`};
+$('pList').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]'); if(!b)return;
+  try{
+    const list=await getPresets(), i=list.findIndex(p=>p.id===b.dataset.id); if(i<0)return; const p=list[i];
+    if(b.dataset.a==='ren'){renameInline(b,p); return}
+    if(b.dataset.a==='open'){await openSlot(p); $('pEst').textContent=`「${p.name}」を開きました。`}
+    else{
+      if(!await ask(`保存枠「${p.name}」を削除します。元に戻せません。`,'削除する',true))return;
+      list.splice(i,1); await store.set('presets',list); $('pEst').textContent=`「${p.name}」を削除しました。`;
+    }
+    renderPresets();
+  }catch(_){$('pEst').textContent='うまくいきませんでした。もう一度お試しください。'}
+});
+
+// 保存枠の名前を、その場で書きかえる(Enter か、ほかを押すと決定。Esc でやめる)
+// いま使っている保存枠なら、上の「いまの保存枠の名前」も同じ名前にする
+function renameInline(btn,p){
+  const row=btn.closest('.nmrow'), inp=document.createElement('input');
+  inp.className='nm-in'; inp.type='text'; inp.maxLength=30; inp.value=p.name; inp.setAttribute('aria-label','保存枠の名前');
+  renaming=true; row.replaceChildren(inp); inp.focus(); inp.select();
+  let done=false;
+  const finish=async ok=>{
+    if(done)return; done=true; renaming=false;
+    const name=inp.value.trim();
+    if(ok&&name&&name!==p.name){
+      try{
+        if(p.id===activeId){activeName=name; $('pName').value=name; await saveSlot()}
+        else{const list=await getPresets(), q=list.find(x=>x.id===p.id); if(q){q.name=name; await store.set('presets',list)}}
+        $('pEst').textContent=`名前を「${name}」に変えました。`;
+      }catch(_){$('pEst').textContent='名前を変えられませんでした。もう一度お試しください。'}
+    }
+    renderPresets();
+  };
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); finish(true)} else if(e.key==='Escape'){e.preventDefault(); e.stopPropagation(); finish(false)}});
+  inp.addEventListener('blur',()=>finish(true));
+}
+
+// ===== プレイリスト画面 =====
+// 曲のリストは「曲名 / 名前」を1行に1曲。曲を押すと、その曲名と名前で再生画面にもどって最初から流す
+// 右上の鉛筆で「編集」にすると、画像・名前・説明・作った人・曲を、この画面のまま直せる
+let plcURL='', plcBlob=null, plTyping=false;
+function plTracks(){
+  return S.plTracks.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf('/'); return i<0?{t:l,a:''}:{t:l.slice(0,i).trim(),a:l.slice(i+1).trim()}}).filter(x=>x.t);
+}
+const hue=s=>{let h=0; for(const c of s)h=(h*31+c.codePointAt(0))%360; return h};
+const plEditing=()=>np.classList.contains('pl-edit');
+// 書きかえられる文字の欄にする(貼り付けても飾りの付かない、ただの文字になるように)
+function editable(el,on){
+  if(!on){el.removeAttribute('contenteditable'); return}
+  try{el.contentEditable='plaintext-only'}catch(_){el.contentEditable='true'}
+  if(el.contentEditable!=='plaintext-only')el.contentEditable='true';
+}
+function renderPl(){
+  const tr=plTracks(), ed=plEditing();
+  $('plTitle').textContent=ed?S.band:(S.band||'プレイリスト'); $('plDesc').textContent=S.plDesc; $('plDesc').hidden=!S.plDesc&&!ed;
+  $('plBy').textContent=ed?S.plBy:(S.plBy||'あなた'); $('plMeta').textContent=`${tr.length}曲`;
+  ['plTitle','plDesc','plBy'].forEach(id=>editable($(id),ed));
+  const src=plcURL||artURL, im=$('plImg');
+  if(src){im.src=src; im.style.objectPosition=plcURL?'50% 50%':`${S.ax*100}% ${S.ay*100}%`; im.hidden=false}else{im.removeAttribute('src'); im.hidden=true}
+  $('plPh').hidden=!!src; $('plImgDel').hidden=!plcBlob;
+  const ol=$('plList'); ol.textContent='';
+  tr.forEach((x,i)=>{
+    const li=document.createElement('li'), b=document.createElement('div'), th=document.createElement('span'), tx=document.createElement('span'), t=document.createElement('b'), a=document.createElement('small'), mo=document.createElement('span'), del=document.createElement('button');
+    const cur=x.t===S.title&&x.a===S.name;
+    b.className='pl-row'+(cur?' cur':''); b.dataset.i=i;
+    if(!ed){b.setAttribute('role','button'); b.tabIndex=0; b.setAttribute('aria-label',`${x.t}${x.a?' / '+x.a:''} を再生`)}
+    th.className='pl-th';
+    if(cur&&artURL){const m=document.createElement('img'); m.alt=''; m.src=artURL; th.append(m)}
+    else{const h=hue(x.t+x.a); th.style.background=`linear-gradient(135deg,hsl(${h} 55% 48%),hsl(${(h+50)%360} 60% 30%))`; th.innerHTML=icon('note')} // 画像がない曲は、曲名から決めた色の仮の絵
+    tx.className='pl-tx'; t.textContent=x.t; a.textContent=x.a; t.dataset.ed='t'; a.dataset.ed='a'; t.dataset.ph='曲名'; a.dataset.ph='名前'; editable(t,ed); editable(a,ed); tx.append(t,a);
+    mo.className='pl-more'; mo.setAttribute('aria-hidden','true'); mo.innerHTML=icon('more');
+    del.type='button'; del.className='pl-del'; del.innerHTML=icon('close'); del.setAttribute('aria-label',`「${x.t}」をリストから外す`);
+    b.append(th,tx,mo,del); li.append(b); ol.append(li);
+  });
+  if(!tr.length)ol.innerHTML=`<li class="pl-row" style="cursor:default; color:var(--hi-sub)">曲はまだありません(${ed?'下の「曲を追加」で':'右上の鉛筆か、カスタマイズの「プレイリスト」で'}追加できます)</li>`;
+}
+// 編集中の曲のリストを読みとって、設定に入れる(書いている途中は画面を描き直さない)
+function readTracks(){
+  const lines=[...$('plList').querySelectorAll('.pl-row[data-i]')].map(r=>{const t=r.querySelector('[data-ed=t]').textContent.replace(/\s+/g,' ').trim(), a=r.querySelector('[data-ed=a]').textContent.replace(/\s+/g,' ').trim(); return t?(a?`${t} / ${a}`:t):''});
+  return lines.filter(Boolean).join('\n');
+}
+function plUpd(k,v){plTyping=true; upd(k,v); plTyping=false; $('plMeta').textContent=`${plTracks().length}曲`}
+function setPl(open){np.classList.toggle('pl-open',open); if(!open)setPlEdit(false); if(open){renderPl(); $('pl').scrollTop=0}}
+function setPlEdit(on){
+  if(!on&&plEditing()&&document.activeElement&&$('pl').contains(document.activeElement))document.activeElement.blur();
+  np.classList.toggle('pl-edit',on); const b=$('plEditBtn'); b.innerHTML=icon(on?'check':'pencil'); b.setAttribute('aria-label',on?'編集を終える':'プレイリストを編集');
+  if(np.classList.contains('pl-open'))renderPl();
+  if(on)toast('文字を押して書きかえられます。画像は上を押して変えられます');
+}
+function playTrack(x){
+  S.title=x.t; S.name=x.a; save(); applyText();
+  setPl(false); go(0); if(!playing)togglePlay();
+  toast(`「${x.t}」を再生します`);
+}
+$('plBtn').onclick=()=>setPl(true);
+$('band').addEventListener('click',()=>setPl(true));
+$('backBtn').onclick=()=>setPl(false);
+$('plEditBtn').onclick=()=>setPlEdit(!plEditing());
+$('plList').addEventListener('click',e=>{
+  const row=e.target.closest('.pl-row[data-i]'); if(!row)return;
+  if(plEditing()){if(e.target.closest('.pl-del')){row.parentElement.remove(); plUpd('plTracks',readTracks()); renderPl()} return}
+  playTrack(plTracks()[+row.dataset.i]);
+});
+$('plList').addEventListener('keydown',e=>{const row=e.target.closest('.pl-row[data-i]'); if(row&&!plEditing()&&(e.key==='Enter'||e.key===' ')){e.preventDefault(); playTrack(plTracks()[+row.dataset.i])}});
+$('plList').addEventListener('input',()=>plUpd('plTracks',readTracks()));
+$('plList').addEventListener('focusout',()=>{if(plEditing())setTimeout(()=>{if(!$('plList').contains(document.activeElement))renderPl()},0)}); // 空にした曲を消すなど、書き終えたら並べ直す
+$('plAdd').onclick=()=>{
+  const v=(S.plTracks.trim()?S.plTracks.trim()+'\n':'')+'新しい曲 / '+(S.name||'名前'); upd('plTracks',v); renderPl();
+  const rows=$('plList').querySelectorAll('[data-ed=t]'), t=rows[rows.length-1]; if(t){t.focus(); const r=document.createRange(); r.selectNodeContents(t); const s=getSelection(); s.removeAllRanges(); s.addRange(r)}
+};
+$('plTitle').addEventListener('input',e=>{plUpd('band',e.target.textContent.replace(/\s+/g,' ').trim()); $('band').textContent=S.band});
+$('plDesc').addEventListener('input',e=>plUpd('plDesc',e.target.innerText.replace(/\n{3,}/g,'\n\n').trim()));
+$('plBy').addEventListener('input',e=>plUpd('plBy',e.target.textContent.replace(/\s+/g,' ').trim()));
+// 1行の欄では Enter で書き終える(説明だけは改行できる)
+$('pl').addEventListener('keydown',e=>{const el=e.target; if(el.isContentEditable&&e.key==='Enter'&&el.id!=='plDesc'){e.preventDefault(); el.blur()} if(el.isContentEditable&&e.key==='Escape'){e.preventDefault(); e.stopPropagation(); el.blur()}});
+$('plCover').addEventListener('click',e=>{if(plEditing()&&!e.target.closest('#plTitle,#plImgDel'))$('plFile').click()});
+$('plShuf').onclick=()=>upd('shuffle',!S.shuffle);
+$('plPlay').onclick=()=>{const tr=plTracks(); if(!tr.length)return; playTrack(tr[S.shuffle?Math.floor(Math.random()*tr.length):0])}; // シャッフルがオンなら、どれか1曲を選ぶ
+['fPlDesc','fPlBy','fPlTracks'].forEach(id=>$(id).addEventListener('input',e=>upd(e.target.dataset.k,e.target.value)));
+// プレイリストの画像(なければジャケット画像を使う)
+function usePlc(b){if(plcURL)URL.revokeObjectURL(plcURL); plcBlob=b||null; plcURL=b?URL.createObjectURL(b):''; plcForm(); scheduleSlot(); if(np.classList.contains('pl-open'))renderPl()}
+function plcForm(){const t=$('fPlcThumb'); t.hidden=!plcURL; if(plcURL)t.src=plcURL; else t.removeAttribute('src'); $('fPlcDel').hidden=!plcBlob}
+async function setPlc(file){
+  const est=$('fPlcEst');
+  if(!file||!/^image\//.test(file.type)){est.textContent='画像ファイルを選んでください。'; toast('画像ファイルを選んでください'); return}
+  try{const b=await shrink(file,1600); usePlc(b); let kept=true; try{await store.set('plc',b)}catch(_){kept=false}
+    est.textContent=kept?'プレイリストの画像を変えました。':'プレイリストの画像を変えました(このブラウザには保存できませんでした)。'}
+  catch(_){est.textContent='この画像は読み込めませんでした。別の画像でお試しください。'; toast('この画像は読み込めませんでした')}
+}
+const delPlc=()=>{store.del('plc').catch(()=>{}); usePlc(null); $('fPlcEst').textContent='プレイリストの画像を外しました(ジャケット画像を使います)。'};
+$('plFile').addEventListener('change',e=>{setPlc(e.target.files[0]); e.target.value=''});
+$('fPlc').addEventListener('change',e=>{setPlc(e.target.files[0]); e.target.value=''});
+$('fPlcDel').onclick=delPlc;
+$('plImgDel').onclick=e=>{e.stopPropagation(); delPlc()};
+
+// ===== 歌詞に時間を入れる =====
+// 書いている位置の行の頭に [00:00] を入れ、数字の部分を選んだ状態にする(そのまま 01:23 と打てば書きかわる)
+// その行にもう時間があるときは、足さずにその時間を選び直す
+function insertTime(){
+  const ta=$('fLyrics'), v=ta.value, pos=ta.selectionStart;
+  const ls=v.lastIndexOf('\n',pos-1)+1, m=v.slice(ls).match(/^\[(\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?)\]/);
+  ta.focus();
+  if(m){ta.setSelectionRange(ls+1,ls+1+m[1].length); return}
+  ta.setSelectionRange(ls,ls);
+  if(!document.execCommand||!document.execCommand('insertText',false,'[00:00] ')){ta.setRangeText('[00:00] ',ls,ls,'end'); ta.dispatchEvent(new Event('input',{bubbles:true}))} // 「元に戻す」で消せるように、できれば打ったのと同じ形で入れる
+  ta.setSelectionRange(ls+1,ls+6);
+}
+$('lyTime').addEventListener('click',insertTime);
+// スマホ: 欄を書いているあいだだけ丸いボタンを出し、キーボードの上に置く。押しても欄からカーソルが外れないようにする
+const lyFab=$('lyFab'), vv=window.visualViewport;
+function placeFab(){if(!vv)return; lyFab.style.bottom=Math.max(14,window.innerHeight-(vv.offsetTop+vv.height)+14)+'px'}
+$('fLyrics').addEventListener('focus',()=>{lyFab.classList.add('on'); placeFab()});
+$('fLyrics').addEventListener('blur',()=>lyFab.classList.remove('on'));
+lyFab.addEventListener('pointerdown',e=>e.preventDefault());
+lyFab.addEventListener('click',()=>{insertTime(); placeFab()});
+if(vv){vv.addEventListener('resize',placeFab); vv.addEventListener('scroll',placeFab)}
+
+// ===== 音源(はじめはなし) =====
+// 選んだ音源は、歌詞の再生位置に合わせて流す。再生・一時停止・バーでの移動・行の移動にもついてくる
+const AUD_MAX=60e6; // 60MB まで
+function useAud(b){
+  if(audURL)URL.revokeObjectURL(audURL); audBlob=b||null; audURL=b?URL.createObjectURL(b):''; audDur=0;
+  const a=$('aud'); a.pause(); if(audURL){a.src=audURL; a.load()}else a.removeAttribute('src');
+  timeline(); audForm(); scheduleSlot();
+}
+$('aud').addEventListener('loadedmetadata',()=>{const d=$('aud').duration; audDur=isFinite(d)?d*1000:0; timeline(); audForm()});
+function audForm(){
+  const has=!!audBlob, n=has&&audBlob.name?audBlob.name:'音源';
+  $('fAudName').textContent=has?`${n}${audDur?`(${fmt60(audDur/1000,2)})`:''}`:'なし'; $('fAudDel').hidden=!has;
+}
+// 再生画面の動きに音を合わせる(毎コマ呼ぶ)。ずれが 0.3 秒をこえたら合わせ直す
+function syncAudio(pos){
+  if(!audURL)return; const a=$('aud');
+  const want=playing&&(!audDur||pos<audDur);
+  if(!want){if(!a.paused)a.pause(); return}
+  if(Math.abs(a.currentTime*1000-pos)>300)a.currentTime=pos/1000;
+  if(a.paused&&audOK)a.play().catch(()=>{audOK=false; if(!audHint){audHint=true; toast('画面のどこかを押すと、音が流れます')}});
+}
+// ブラウザは、画面を一度押すまで音を出させないので、押されたら音を出してよい状態にする
+['pointerdown','keydown'].forEach(t=>document.addEventListener(t,()=>{audOK=true},{capture:true}));
+async function setAud(file){
+  const est=$('fAudEst');
+  if(!file||!/^audio\//.test(file.type)){est.textContent='音のファイル(MP3・M4A・WAV など)を選んでください。'; return}
+  if(file.size>AUD_MAX){est.textContent='60MB までの音源を選んでください。'; return}
+  useAud(file); let kept=true; try{await store.set('aud',file)}catch(_){kept=false}
+  est.textContent=kept?'音源を入れました。歌詞と一緒に流れます。':'音源を入れました(このブラウザには保存できませんでした)。';
+}
+$('fAud').addEventListener('change',e=>{setAud(e.target.files[0]); e.target.value=''});
+$('fAudDel').onclick=()=>{store.del('aud').catch(()=>{}); useAud(null); $('fAudEst').textContent='音源を外しました。'};
+
+// ===== ファイルに書き出す・読み込む(画像は data URL にして1つの JSON に入れる) =====
+const blobToData=b=>new Promise((ok,ng)=>{const r=new FileReader(); r.onload=()=>ok(r.result); r.onerror=()=>ng(r.error); r.readAsDataURL(b)});
+function dataToBlob(d){
+  const m=typeof d==='string'&&d.match(/^data:(image\/(?:png|jpeg|webp|gif)|audio\/[\w.+-]+);base64,([A-Za-z0-9+/=]+)$/); if(!m)return null; // 画像と音源
+  const bin=atob(m[2]), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  return new Blob([u],{type:m[1]});
+}
+$('xOut').onclick=async()=>{
+  try{
+    const data={app:'nowplaying-maker',version:2,settings:S,bg:bgBlob?await blobToData(bgBlob):null,art:artBlob?await blobToData(artBlob):null,plc:plcBlob?await blobToData(plcBlob):null,aud:audBlob?await blobToData(audBlob):null,audName:audBlob&&audBlob.name||''};
+    await saveFile(fileName('json'),new Blob([JSON.stringify(data)],{type:'application/json'})); $('xEst').textContent='ファイルに書き出しました。';
+  }catch(e){$('xEst').textContent=e&&e.code?saveMsg(e):'書き出せませんでした。'}
+};
+$('xIn').addEventListener('change',async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f)return;
+  try{
+    const j=JSON.parse(await f.text());
+    if(!j||j.app!=='nowplaying-maker'||typeof j.settings!=='object')throw new Error('x');
+    const name=(typeof j.settings.title==='string'&&j.settings.title.trim())||'読み込んだ設定';
+    const ab=dataToBlob(j.aud); await openNewSlot(j.settings,dataToBlob(j.bg),dataToBlob(j.art),name,dataToBlob(j.plc),ab&&new File([ab],j.audName||'音源',{type:ab.type})); $('xEst').textContent=`ファイルの設定を、新しい保存枠「${name}」として開きました。`;
+  }catch(_){$('xEst').textContent='このファイルは読み込めませんでした。このツールで書き出したファイルを選んでください。'}
+});
+
+// 保存してある画像を読む(前の版で localStorage に入れた背景は移しかえる)
+async function loadImages(){
+  try{
+    let b=await store.get('bg');
+    if(!b){const old=localStorage.getItem(OLD_BGKEY); if(old){b=dataToBlob(old); if(b)await store.set('bg',b); localStorage.removeItem(OLD_BGKEY)}}
+    if(b)useBlob(b);
+    const a=await store.get('art'); if(a)useArt(a);
+    const pc=await store.get('plc'); if(pc)usePlc(pc);
+    const au=await store.get('aud'); if(au)useAud(au);
+  }catch(_){try{const old=localStorage.getItem(OLD_BGKEY); if(old){bgURL=old; renderBg(); imgForm()}}catch(_){}}
+}
+
+// ===== はじめる =====
+renderBg(); applyText(); applyStyle(); drawLyrics(); loadImages().then(initSlots);
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
