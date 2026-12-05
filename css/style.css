@@ -7,6 +7,7 @@
   --accent-soft: #f6e6df;
   --border: #e6e1da;
   --radius: 14px;
+  color-scheme: light;
   font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
   color: var(--text);
   background: var(--bg);
@@ -88,6 +89,7 @@ a { color: inherit; }
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface);
+  color: var(--text);
   cursor: pointer;
 }
 
